@@ -167,3 +167,23 @@ We can read these statistics as follows.
 If we watch these statistics for a while, we see that the fragmentation rate is pretty high around iterations 60-80. Sometimes over 80%. We can see this fragmentation spike in the Wa-Tor figures in the paper.
 
 ![Fragmentation](images/wator_fragmentation.png)
+
+### Performance Comparison
+Now let us compare the performance of DynaSOAr and mallocMC.
+
+```
+$ build_scripts/build_wa_tor.sh -x 300 -y 300 -a dynasoar
+$ bin/wator_dynasoar_no_cell
+634949, 159514
+$ build_scripts/build_wa_tor.sh -x 300 -y 300 -a mallocmc
+$ bin/wator_dynasoar_no_cell
+2123027, 1344489
+```
+
+We ran the benchmark with a very small problem size. If no problem size is specified, the default problem size (also used in the paper) is used. The first number is the overall benchmark running time. The second number is the time spent on parallel enumeration. We should substract this number from the first one to allow for a fair comparison (see paper).
+
+With DynaSOAr, the benchmark finishes in 475435 microseconds (0.475s). With mallocMC, the benchmark runs for 778538 microseconds (0.779s). We could repeat this experiment with other allocators (`bitmap`, `cuda`, `halloc`).
+
+If we increase the problem size, it may also be necessary to increase the heap size to ensure that the allocator does not run out of memory. If DynaSOAr runs out of memory, it currently goes into an infinite loop (see algorithm in the paper). If the other allocators run out of memory, the program usually crashes.
+
+We can increase the heap size of `dynasoar` and `bitmap` by modifying the first template argument to `SoaAllocator`. In the benchmarks, this value is stored in the `configuration.h` file (variable `kNumObjects`). For the other allocators, this value is specified in bytes in `example/configuration/allocator_interface_adapter.h` (variable `kMallocHeapSize`).
