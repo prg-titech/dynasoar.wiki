@@ -19,7 +19,7 @@ $ build_scripts/build_wa_tor.sh -r -x 500 -y 500
 $ build_scripts/wator_dynasoar_no_cell
 ```
 
-![Alt attribute text Here](images/wator_screenshot.png)
+![Wa-Tor screenshot](images/wator_screenshot.png)
 
 We provide four variant of `wator`:
 * `wator_dynasoar`: Runs with the selected allocator (DynaSOAr unless overridden.)
@@ -165,3 +165,5 @@ We can read these statistics as follows.
 * There are no objects of abstract classes, so all values for class `Agent` are `0`.
 
 If we watch these statistics for a while, we see that the fragmentation rate is pretty high around iterations 60-80. Sometimes over 80%. We can see this fragmentation spike in the Wa-Tor figures in the paper.
+
+![Fragmentation](images/wator_fragmentation.png)
