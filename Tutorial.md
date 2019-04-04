@@ -19,6 +19,8 @@ $ build_scripts/build_wa_tor.sh -r -x 500 -y 500
 $ build_scripts/wator_dynasoar_no_cell
 ```
 
+![Alt attribute text Here](images/wator_screenshot.png)
+
 We provide four variant of `wator`:
 * `wator_dynasoar`: Runs with the selected allocator (DynaSOAr unless overridden.)
 * `wator_dynasoar_no_cell`: Same as above, but `Cell` objects are statically allocated since the cell structure does not change in the benchmark. This variant has only 3 classes instead of 4. We used this variant for our benchmarks.
