@@ -43,6 +43,29 @@ This benchmark is another particle system. However, the focus of this applicatio
 
 There are three classes in this application. An abstract `NodeBase` class and two subclasses `BodyNode` and `TreeNode`. Every `TreeNode` has four children which may be `nullptr` or another `NodeBase` pointer. Moreover, every `TreeNode` stores the mass of all of its children and the center of gravity. [Barnes-Hut](https://en.wikipedia.org/wiki/Barnes%E2%80%93Hut_simulation) is faster than a normal n-body simulation, because, when computing the forces, `TreeNodes` can be utilized for reducing the number of object pairs: If a body is far enough away from a `TreeNode`, it is not necessary to traverse its children.
 
+This application is quite complex and requires atomic CAS in application code. Every iteration consists of 4 steps.
+1. Generate tree summaries (BFS).
+2. Perform n-body simulation time step. Similar to n-body, but does a top-down traversal of the quad tree instead of iterating over all other body objects.
+3. Update the tree.
+4. Remove empty tree nodes (BFS).
+
+### Generating Tree Summaries
+This step updates the mass and center of gravity of every tree node. It is implemented with a bottom-up BFS. Step 2 and 3 are repeated until the root of the tree was updates.
+1. `TreeNode::initialize_frontier()`: If the tree node is a leaf, make it part of the frontier.
+2. `TreeNode::bfs_step()`: Compute mass and center of gravity based on the child nodes. Remove the node from the frontier.
+3. `TreeNode::update_frontier()`: If the node was not processed yet but all of its children were, make it part of the frontier.
+
+### Updating the Tree
+This step consists of two parallel do-all operations.
+1. `BodyNode::clear_node()`: If this body is out of the bounds of its parent, remove it from its parent.
+2. `BodyNode::add_to_tree()`: This is the most difficult part of the implementation. If a body has no parent, insert it into the tree. This is done with a top-down traversal of the quad tree and atomic node replacements.
+
+### Removing Empty Tree Nodes
+This step removes tree nodes that have no children. It is implemented with a bottom-up BFS. Steps 2 and 3 are repeated until the root of the tree was visited.
+1. `TreeNode::initialize_frontier()`: If the tree node is a leaf, make it part of the frontier.
+2. `TreeNode::collapse_tree()`: If the node has no children, remove it from its parent and deallocate it.
+3. `TreeNode::update_frontier()`: If the node was not processed yet but all of its children were, make it part of the frontier.
+
 ![Barnes-Hut screenshot](images/barnes_hut_screenshot.png)
 
 ## structure
