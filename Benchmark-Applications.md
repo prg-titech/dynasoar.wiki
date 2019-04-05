@@ -91,7 +91,9 @@ $ build_scripts/build_wa_tor.sh -r -x 500 -y 500 -m 262144
 $ bin/wator_dynasoar_no_cell
 ```
 
-This is an agent-based predator-prey simulation. See screenshot above. The green dots represent fish (class `Fish`) and the red dots represent sharks (class `Shark`). Both are moving on a 2D grid of cells (class `Cell`).
+![Wa-Tor screenshot](images/wator_screenshot.png)
+
+This is an agent-based predator-prey simulation. The green dots represent fish (class `Fish`) and the red dots represent sharks (class `Shark`). Both are moving on a 2D grid of cells (class `Cell`).
 
 Every iteration in this simulation consists of 8 parallel do-all operations (see `step()` in `dynasoar/wator.cu`):
 1. `Cell::prepare()`: There is a boolean flag `neighbor_request` for every neighbor of a cell. These flags are set to `false`.
