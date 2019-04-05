@@ -50,7 +50,7 @@ This application is quite complex and requires atomic CAS in application code. E
 4. Remove empty tree nodes (BFS).
 
 ### Generating Tree Summaries
-This step updates the mass and center of gravity of every tree node. It is implemented with a bottom-up BFS. Step 2 and 3 are repeated until the root of the tree was updates.
+This step updates the mass and center of gravity of every tree node. It is implemented with a bottom-up BFS ([parallel frontier-based BFS algorithm](https://dl.acm.org/citation.cfm?id=1941590)). Step 2 and 3 are repeated until the root of the tree was updates.
 1. `TreeNode::initialize_frontier()`: If the tree node is a leaf, make it part of the frontier.
 2. `TreeNode::bfs_step()`: Compute mass and center of gravity based on the child nodes. Remove the node from the frontier.
 3. `TreeNode::update_frontier()`: If the node was not processed yet but all of its children were, make it part of the frontier.
@@ -89,7 +89,7 @@ A compute step consists of 2 parallel do-all operations (`compute()`):
 
 A BFS step consists of 4 parallel do-all operations (`bfs_and_delete()`). Step 2 is repeated until the entire graph was visited.
 1. `NodeBase::initialize_bfs()`: We start BFS from anchor nodes, so the distances of these nodes is set to 0. The distance of other nodes is set to infinite.
-2. `NodeBase::bfs_visit(distance)`: The value `distance` increases by `1` with every iteration. Nodes with that distance are part of the "frontier" and being processed in the current iteration. This is the standard [parallel frontier-based BFS algorithm](https://dl.acm.org/citation.cfm?id=1941590).
+2. `NodeBase::bfs_visit(distance)`: The value `distance` increases by `1` with every iteration. Nodes with that distance are part of the "frontier" and being processed in the current iteration.
 3. `NodeBase::bfs_set_delete_flags()`: Springs connected to unvisited nodes are marked for deletion.
 4. `Spring::bfs_delete()`: Springs that are marked are deleted. Once a node has no springs anymore, it is also deleted.
 
