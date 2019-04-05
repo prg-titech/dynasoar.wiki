@@ -15,7 +15,7 @@ $ build_scripts/build_wa_tor.sh
 
 Certain parameters such as the benchmark size or the allocator can be modified. (Check `-?` option.) We first take a look at the visualization to get a first impression of the benchmark.
 ```
-$ build_scripts/build_wa_tor.sh -r -x 500 -y 500
+$ build_scripts/build_wa_tor.sh -r -x 500 -y 500 -s 262144
 $ build_scripts/wator_dynasoar_no_cell
 ```
 
@@ -61,7 +61,7 @@ What follows is an overview of the memory usage of DynaSOAr.
 
 We can see from here that:
 1. The smallest class in our system is `Fish`. This is important because block capacities are determined by the size of the smallest type.
-2. We configured the allocator such that it can allocate up to 262144 objects of the smallest type `Fish`. We can change the variable `kNumObjects` in `example/wa-tor/configuration.h` to change this value. This number must a multiple of 64.
+2. We configured the allocator such that it can allocate up to 262144 objects of the smallest type `Fish` (`-s` command line argument). This number must a multiple of 64.
 3. The size of a block is 3904 bytes (see calculation later...).
 4. The heap consists of 262144 / 64 = 4096 blocks.
 5. The hierarchical bitmaps of this allocator (e.g., free block bitmap, allocated block bitmaps) have ceil(log_64(4096)) = 2 levels.
@@ -172,18 +172,18 @@ If we watch these statistics for a while, we see that the fragmentation rate is 
 Now let us compare the performance of DynaSOAr and mallocMC.
 
 ```
-$ build_scripts/build_wa_tor.sh -x 300 -y 300 -a dynasoar
+$ build_scripts/build_wa_tor.sh -x 300 -y 300 -a dynasoar -s 262144
 $ bin/wator_dynasoar_no_cell
 634949, 159514
-$ build_scripts/build_wa_tor.sh -x 300 -y 300 -a mallocmc
+$ build_scripts/build_wa_tor.sh -x 300 -y 300 -a mallocmc -s 536870912
 $ bin/wator_dynasoar_no_cell
 2123027, 1344489
 ```
+
+Note that for custom allocator (other than `dyansoar`) the heap size must be specified in bytes.
 
 We ran the benchmark with a very small problem size. If no problem size is specified, the default problem size (also used in the paper) is used. The first number is the overall benchmark running time. The second number is the time spent on parallel enumeration. We should substract this number from the first one to allow for a fair comparison (see paper).
 
 With DynaSOAr, the benchmark finishes in 475435 microseconds (0.475s). With mallocMC, the benchmark runs for 778538 microseconds (0.779s). We could repeat this experiment with other allocators (`bitmap`, `cuda`, `halloc`).
 
 If we increase the problem size, it may also be necessary to increase the heap size to ensure that the allocator does not run out of memory. If DynaSOAr runs out of memory, it currently goes into an infinite loop (see algorithm in the paper). If the other allocators run out of memory, the program usually crashes.
-
-We can increase the heap size of `dynasoar` and `bitmap` by modifying the first template argument to `SoaAllocator`. In the benchmarks, this value is stored in the `configuration.h` file (variable `kNumObjects`). For the other allocators, this value is specified in bytes in `example/configuration/allocator_interface_adapter.h` (variable `kMallocHeapSize`).
