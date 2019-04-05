@@ -39,6 +39,10 @@ $ build_scripts/build_barnes_hut.sh -m 262144 -x 300 -r
 $ bin/barnes_hut_dynasoar
 ```
 
+This benchmark is another particle system. However, the focus of this application is on constructing a [quad tree](https://en.wikipedia.org/wiki/Quadtree) and keeping it up to date. This benchmark is interesting because it shows that DynaSOAr is suitable for dynamic tree structures.
+
+There are three classes in this application. An abstract `NodeBase` class and two subclasses `BodyNode` and `TreeNode`. Every `TreeNode` has four children which may be `nullptr` or another `NodeBase` pointer. Moreover, every `TreeNode` stores the mass of all of its children and the center of gravity. [Barnes-Hut](https://en.wikipedia.org/wiki/Barnes%E2%80%93Hut_simulation) is faster than a normal n-body simulation, because, when computing the forces, `TreeNodes` can be utilized for reducing the number of object pairs: If a body is far enough away from a `TreeNode`, it is not necessary to traverse its children.
+
 ![Barnes-Hut screenshot](images/barnes_hut_screenshot.png)
 
 ## structure
