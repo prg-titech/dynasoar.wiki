@@ -50,7 +50,7 @@ This application is quite complex and requires atomic CAS in application code. E
 4. Remove empty tree nodes (BFS).
 
 ### Generating Tree Summaries
-This step updates the mass and center of gravity of every tree node. It is implemented with a bottom-up BFS ([parallel frontier-based BFS algorithm](https://dl.acm.org/citation.cfm?id=1941590)). Step 2 and 3 are repeated until the root of the tree was updates.
+This step updates the mass and center of gravity of every tree node. It is implemented with a bottom-up BFS ([parallel frontier-based BFS algorithm](https://dl.acm.org/citation.cfm?id=1941590)). Step 2 and 3 are repeated until the root of the tree was updated.
 1. `TreeNode::initialize_frontier()`: If the tree node is a leaf, make it part of the frontier.
 2. `TreeNode::bfs_step()`: Compute mass and center of gravity based on the child nodes. Remove the node from the frontier.
 3. `TreeNode::update_frontier()`: If the node was not processed yet but all of its children were, make it part of the frontier.
