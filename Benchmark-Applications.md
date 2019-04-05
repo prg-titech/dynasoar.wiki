@@ -105,7 +105,7 @@ $ build_scripts/build_sugarscape.sh -x 100 -r -m 262144
 $ bin/sugarscape_dynasoar
 ```
 
-[Sugarscape](https://en.wikipedia.org/wiki/Sugarscape) is an agent-based social simulation. There are variety of variants that can simulate different aspects of a population. To keep the benchmark simple, we are focusing onthe  movement of agents, ageing and mating.
+[Sugarscape](https://en.wikipedia.org/wiki/Sugarscape) is an agent-based social simulation. There are many variants that can simulate different aspects of a population. To keep the benchmark simple, we are focusing onthe  movement of agents, ageing and mating.
 
 The simulation consists of a 2D grid of cells. Every cell can store a certain amount of "sugar", which is a resource that agents need to survive. Every cell has a certain sugar grow rate. There are male and female agents, which can move to neighboring cells. Agent consume sugar and can mate when they are close enough, spawning a new agent. Every agent has properties such as a certain range of vision, metabolism rate, etc. These properties are passed down to offspring.
 
