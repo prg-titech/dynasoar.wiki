@@ -54,7 +54,7 @@ $ build_scripts/build_wa_tor.sh
 
 Certain parameters such as the benchmark size or the allocator can be modified. (Check `-?` option.) We first take a look at the visualization to get a first impression of the benchmark.
 ```
-$ build_scripts/build_wa_tor.sh -r -x 500 -y 500 -s 262144
+$ build_scripts/build_wa_tor.sh -r -x 500 -y 500 -m 262144
 $ build_scripts/wator_dynasoar_no_cell
 ```
 
@@ -100,7 +100,7 @@ What follows is an overview of the memory usage of DynaSOAr.
 
 We can see from here that:
 1. The smallest class in our system is `Fish`. This is important because block capacities are determined by the size of the smallest type.
-2. We configured the allocator such that it can allocate up to 262144 objects of the smallest type `Fish` (`-s` command line argument). This number must a multiple of 64.
+2. We configured the allocator such that it can allocate up to 262144 objects of the smallest type `Fish` (`-m` command line argument). This number must a multiple of 64.
 3. The size of a block is 3904 bytes (see calculation later...).
 4. The heap consists of 262144 / 64 = 4096 blocks.
 5. The hierarchical bitmaps of this allocator (e.g., free block bitmap, allocated block bitmaps) have ceil(log_64(4096)) = 2 levels.
@@ -211,18 +211,63 @@ If we watch these statistics for a while, we see that the fragmentation rate is 
 Now let us compare the performance of DynaSOAr and mallocMC.
 
 ```
-$ build_scripts/build_wa_tor.sh -x 300 -y 300 -a dynasoar -s 262144
+$ build_scripts/build_wa_tor.sh -x 300 -y 300 -a dynasoar -m 262144
 $ bin/wator_dynasoar_no_cell
 634949, 159514
-$ build_scripts/build_wa_tor.sh -x 300 -y 300 -a mallocmc -s 536870912
+$ build_scripts/build_wa_tor.sh -x 300 -y 300 -a mallocmc -m 262144 -s 536870912
 $ bin/wator_dynasoar_no_cell
 2123027, 1344489
 ```
 
-Note that for custom allocator (other than `dyansoar`) the heap size must be specified in bytes.
+Note that for custom allocators (other than `dyansoar`), the heap size in bytes can be specified in addition to the maximum number of objects with the `-s` parameter. Custom allocators may then use that amount of memory. The `-m` parameter determines the size of the auxiliary data structures that implement parallel enumeration of custom allocators.
 
 We ran the benchmark with a very small problem size. If no problem size is specified, the default problem size (also used in the paper) is used. The first number is the overall benchmark running time. The second number is the time spent on parallel enumeration. We should substract this number from the first one to allow for a fair comparison (see paper).
 
 With DynaSOAr, the benchmark finishes in 475435 microseconds (0.475s). With mallocMC, the benchmark runs for 778538 microseconds (0.779s). We could repeat this experiment with other allocators (`bitmap`, `cuda`, `halloc`).
 
-If we increase the problem size, it may also be necessary to increase the heap size to ensure that the allocator does not run out of memory. If DynaSOAr runs out of memory, it currently goes into an infinite loop (see algorithm in the paper). If the other allocators run out of memory, the program usually crashes.
+If we increase the problem size, it may also be necessary to increase the heap size `-s` (and/or the max. number of objects `-m`) to ensure that the allocator does not run out of memory. If DynaSOAr runs out of memory, it currently goes into an infinite loop (see algorithm in the paper). If the other allocators run out of memory, the program usually crashes.
+
+### Overview of Benchmark Applications
+DynaSOAr was designed for SMMO applicatons and we claim that many applications can be written in SMMO style. In the following, we give an overview of the SMMO applications that we implemented. These applications are located in the `example` directory and we recommend following the source code when reading through this section.
+
+#### sugarscape
+[Sugarscape](https://en.wikipedia.org/wiki/Sugarscape) is an agent-based social simulation. There are variety of variants that can simulate different aspects of a population. To keep the benchmark simple, we are focusing onthe  movement of agents, ageing and mating.
+
+The simulation consists of a 2D grid of cells. Every cell can store a certain amount of "sugar", which is a resource that agents need to survive. Every cell has a certain sugar grow rate. There are male and female agents, which can move to neighboring cells. Agent consume sugar and can mate when they are close enough, spawning a new agent. Every agent has properties such as a certain range of vision, metabolism rate, etc. These properties are passed down to offspring.
+
+![Sugarscape screenshot](images/sugarscape_screenshot.png)
+
+Every iteration in this simulation consists of 12 do-all operations. We do not describe every operation in detail here, but there are operations for growing sugar, diffusing sugar to neighboring cells, ageing and consuming sugar, deciding onto which cell to move (similar logic to Wa-Tor, see below) and mating.
+
+#### traffic: Nagel-Schreckenberg Traffic Flow Simulation
+```bash
+$ build_scripts/build_traffic.sh -r -x 8 -m 16384
+$ bin/traffic_dynasoar
+```
+
+This is an agent-based traffic flow simulation that implements the [Nagel-Schreckenberg](https://en.wikipedia.org/wiki/Nagel%E2%80%93Schreckenberg_model) model. In this model, streets are divided into cells (class `Cell`). Every cell can hold at most one car (class `Car`). Every car has a velocity in "number of cells per iteration".
+
+Every iteration in this simulation consists of 3 parallel do-all operations (`step()` in `dynasoar/traffic.cu`). This simulation also models traffic lights, but they are currently not implemented with DynaSOAr yet.
+1. `ProducerCell::create_car()`: Certain cells that are classified as "sources", produces a new car with a certain probability if the cell is empty.
+2. `Car::step_prepare_path()`: First, the velocity of the car is increased by 1. Then, the car analyzes the next `v` cells where `v` is the velocity of the car. If one of these cells is currently occupied, the velocity is reduced, such that no occupied cell is entered.
+3. `Car::step_move()`: Every car moves to a cell of distance `v`, as comouted by the previous step.
+
+![Traffic screenshot](images/traffic_screenshot.png)
+
+This simulation generates a random street network with `-x` intersections. We also experimented with loading real OSM city maps; however, we would like to keep this benchmark as simple as possible.
+
+#### wa-tor: Fish and Shark
+```bash
+$ build_scripts/build_wa_tor.sh -r -x 500 -y 500 -m 262144
+$ bin/wator_dynasoar_no_cell
+```
+
+This is an agent-based predator-prey simulation. See screenshot above. The green dots represent fish (class `Fish`) and the red dots represent sharks (class `Shark`). Both are moving on a 2D grid of cells (class `Cell`).
+
+Every iteration in this simulation consists of 8 parallel do-all operations (see `step()` in `dynasoar/wator.cu`):
+1. `Cell::prepare()`: There is a boolean flag `neighbor_request` for every neighbor of a cell. These flags are set to `false`.
+2. `Fish::prepare()`: Every fish scans its neighboring cells. If there is a free cell among them, it sets the corresponding `neighbor_request` flag on the neighboring cell to `true`.
+3. `Cell::decide()`: Every cells checks its `neighbor_request` flags to see which agents from neighboring cells want to enter this cell. It selects one of those cells at random.
+4. `Fish::update()`: If a fish was selected, it moves onto the target cell. Otherwise, it stays where it is.
+
+There are 4 more do-all operations for sharks, which are implemented similarly. The only difference is that sharks can enter cells that are occupied by fish.
