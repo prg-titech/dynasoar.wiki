@@ -1,15 +1,19 @@
-### Overview of Benchmark Applications
+# Overview of Benchmark Applications
 DynaSOAr was designed for SMMO applicatons and we claim that many applications can be written in SMMO style. In the following, we give an overview of the SMMO applications that we implemented. These applications are located in the `example` directory and we recommend following the source code when reading through this section.
 
-#### nbody: Basic Particle System
+## nbody: Basic Particle System
 ```bash
 $ build_scripts/build_nbody.sh -r -m 262144 -x 50
 $ bin/nbody_dynasoar
 ```
 
+This a simple 2D n-body simulation. Every body is an object and has fields for position, velocity, mass, etc. Every iteration simulates a fixed time step and consists of two parallel do-all operations.
+1. `Body::compute_force()`: Compute the force that acts on each body. The implementation of `compute_force` contains a (sequential) do-all operation (`device_do`) to compute the force between all pairs of bodies.
+2. `Body::update()`: Compute new velocity and position, and bounce bodies off the walls before they go out of range.
+
 ![N-Body screenshot](images/nbody_screenshot.png)
 
-#### collision: Particle System with Collision
+## collision: Particle System with Collision
 ```bash
 $ build_scripts/build_collision.sh -r -m 262144 -x 100
 $ bin/collision_dynasoar
@@ -17,7 +21,7 @@ $ bin/collision_dynasoar
 
 ![Collision screenshot](images/collision_screenshot.png)
 
-#### barnes-hut: Dynamic Tree Construction Benchmark
+## barnes-hut: Dynamic Tree Construction Benchmark
 ```bash
 $ build_scripts/build_barnes_hut.sh -m 262144 -x 300 -r
 $ bin/barnes_hut_dynasoar
@@ -25,7 +29,7 @@ $ bin/barnes_hut_dynasoar
 
 ![Barnes-Hut screenshot](images/barnes_hut_screenshot.png)
 
-#### structure
+## structure
 ```bash
 $ build_scripts/build_structure.sh -x 80 -r -m 262144
 $ bin/structure_dynasoar
@@ -68,7 +72,7 @@ The simulation consists of a 2D grid of cells. Every cell can store a certain am
 
 Every iteration in this simulation consists of 12 do-all operations. We do not describe every operation in detail here, but there are operations for growing sugar, diffusing sugar to neighboring cells, ageing and consuming sugar, deciding onto which cell to move (similar logic to Wa-Tor, see below) and mating.
 
-#### traffic: Nagel-Schreckenberg Traffic Flow Simulation
+## traffic: Nagel-Schreckenberg Traffic Flow Simulation
 ```bash
 $ build_scripts/build_traffic.sh -r -x 8 -m 16384
 $ bin/traffic_dynasoar
@@ -85,7 +89,7 @@ Every iteration in this simulation consists of 3 parallel do-all operations (`st
 
 This simulation generates a random street network with `-x` intersections. We also experimented with loading real OSM city maps; however, we would like to keep this benchmark as simple as possible.
 
-#### wa-tor: Fish and Shark
+## wa-tor: Fish and Shark
 ```bash
 $ build_scripts/build_wa_tor.sh -r -x 500 -y 500 -m 262144
 $ bin/wator_dynasoar_no_cell
