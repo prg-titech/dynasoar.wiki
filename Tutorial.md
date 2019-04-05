@@ -230,6 +230,35 @@ If we increase the problem size, it may also be necessary to increase the heap s
 ### Overview of Benchmark Applications
 DynaSOAr was designed for SMMO applicatons and we claim that many applications can be written in SMMO style. In the following, we give an overview of the SMMO applications that we implemented. These applications are located in the `example` directory and we recommend following the source code when reading through this section.
 
+#### structure
+```bash
+$ build_scripts/build_structure.sh -x 80 -r -m 262144
+$ bin/structure_dynasoar
+```
+
+This is a simulation of a fracture in a material using a [finite element method](https://en.wikipedia.org/wiki/Finite_element_method). Interestingly, a modified version of this algorithm can also be used for graph layouting.
+
+The simulation consists of a number of elements/nodes (class `Node`). Nodes have a position, velocity and mass. Nodes are connected with each other through springs (class `Spring`). Springs pull the nodes closer to each other ([Hooke's law](https://en.wikipedia.org/wiki/Hooke%27s_law), but not closer than their original distance. If the force of a spring exceeds a certain threadshold, it breaks. Disconnected nodes (and springs) are detected with a BFS and removed from the simulation. There are three kinds of nodes: Ordinary nodes (class `Node`), nodes that do not move (anchor nodes, class `AnchorNode`) and nodes that pull move with a fixed velocity into a certain direction (pull nodes, class `AnchorPullNode`).
+
+Every iteration in this simulation consists of a number of parallel do-all operations (`step()` in `structure.cu`):
+1. `AnchorPullNode::pull()`: Anchor pull nodes are moved into a certain direction.
+2. 40 compute step
+3. BFS step
+
+A compute step consists of 2 parallel do-all operations (`compute()`):
+1. `Spring::compute_force()`: Every spring computes its force according to Hooke's law. If the force exceeds a threshold, it removes itself from both node endpoints and then deletes itself.
+2. `Node::move()`: Every node sums up the forces of all connected springs, calculates a new velocity and updates its position.
+
+A BFS step consists of 4 parallel do-all operations (`bfs_and_delete()`). Step 2 is repeated until the entire graph was visited.
+1. `NodeBase::initialize_bfs()`: We start BFS from anchor nodes, so the distances of these nodes is set to 0. The distance of other nodes is set to infinite.
+2. `NodeBase::bfs_visit(distance)`: The value `distance` increases by `1` with every iteration. Nodes with that distance are part of the "frontier" and being processed in the current iteration. This is the standard [parallel frontier-based BFS algorithm](https://dl.acm.org/citation.cfm?id=1941590).
+3. `NodeBase::bfs_set_delete_flags()`: Springs connected to unvisited nodes are marked for deletion.
+4. `Spring::bfs_delete()`: Springs that are marked are deleted. Once a node has no springs anymore, it is also deleted.
+
+![Structure screenshot](images/structure_screenshot.png)
+
+This simulation generates a random graph and then runs 500 iterations.
+
 #### sugarscape
 [Sugarscape](https://en.wikipedia.org/wiki/Sugarscape) is an agent-based social simulation. There are variety of variants that can simulate different aspects of a population. To keep the benchmark simple, we are focusing onthe  movement of agents, ageing and mating.
 
