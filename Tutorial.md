@@ -1,4 +1,32 @@
 # DynaSOAr Tutorial
+DynaSOAr is a CUDA framework for a class of object-oriented programs that we call _Single-Method Multiple-Objects_ (SMMO). In SMMO, parallelism is expressed by running the same method on all objects of a type. DynaSOAr optimizes the performance of SMMO applications by storing them in a [Structure of Arrays](https://en.wikipedia.org/wiki/AOS_and_SOA) (SOA) data layout.
+
+DynaSOAr consists of three parts:
+* A dynamic memory allocator that provides `new`/`delete`-style functions for object allocation/deallocation in device code.
+* A data layout DSL that allows programmers to use OOP abstractions in CUDA while data is stored in an SOA layout under the hood. The DSL is based on [Ikra-Cpp](https://github.com/prg-titech/ikra-cpp).
+* A parallel do-all operation that assigns objects to GPU threads in such a way that most field accesses have good [coalescing](https://devblogs.nvidia.com/how-access-global-memory-efficiently-cuda-c-kernels/). This is the main source of speedup of DynaSOAr.
+
+## Installation
+DynaSOAr is a collection of C++/CUDA header files. Programmers must include the main header file `dynasoar.h` and use the DynaSOAr API for defining classes etc.
+
+DynaSOAr has a few software and hardware requirements:
+* NVIDIA GPU with compute capability of at least 5.0. (Because 64-bit atomic operations are required.)
+* CUDA Toolkit 9.1 or greater. (DynaSOAr may work with older versions, but we cannot confirm that.)
+* For the benchmarks with graphical output: SDL 2 (Ubuntu APT packages: `libsdl2-2.0-0`, `libsdl2-dev`)
+* Linux operating system. (Tested on Ubuntu 16.04.4 LTS.)
+
+We tested DynaSOAr on two different GPUs: NVIDIA Titan Xp and NVIDIA GeForce 940MX.
+
+
+### Installation from GitHub
+Clone the git repository and initialize all submodules.
+
+```bash
+$ git clone https://github.com/prg-titech/dynasoar.git
+$ cd dynasoar
+$ git submodule init
+$ git submodule update
+```
 
 ## Understanding the Benchmarks
 We provide 10 benchmark applications that illustrate how DynaSOAr is used. Some of these applications have visualizations, which make it easier to analyze the effect of application parameters. In the following, we are building and running `wator`, a simple fish-and-sharks simulation in which fish and shark objects are dynamically allocated and destroyed.
