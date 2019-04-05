@@ -19,6 +19,16 @@ $ build_scripts/build_collision.sh -r -m 262144 -x 100
 $ bin/collision_dynasoar
 ```
 
+This is a modification of the previous benchmark, in which two bodies are merged if they are getting too close. Every iteration consists of 6 parallel do-all operations.
+1. `Body::compute_force()`: Same as before.
+2. `Body::update()`: Same as before.
+3. `Body::initialize_merge()`: Reset fields that are used to implement merging behavior.
+4. `Body::prepare_merge()`: Check every pair of bodies to see if they are close enough for merging (using a `device_do`). If so, set `merge_target` of the giving object and `has_incoming_merge` of the receiving object.
+5. `Body::update_merge()`: Physically merge a body into another if `merge_target` is set and the receiving object does not have a merge target itself.
+6. `Body::delete_merged()`: Delete giving objects.
+
+Note that this algorithm is not deterministic. The runtime scheduling of threads may determine which bodies get merged if there are multiple bodies in range.
+
 ![Collision screenshot](images/collision_screenshot.png)
 
 ## barnes-hut: Dynamic Tree Construction Benchmark
