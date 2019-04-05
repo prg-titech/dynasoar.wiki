@@ -1,0 +1,102 @@
+### Overview of Benchmark Applications
+DynaSOAr was designed for SMMO applicatons and we claim that many applications can be written in SMMO style. In the following, we give an overview of the SMMO applications that we implemented. These applications are located in the `example` directory and we recommend following the source code when reading through this section.
+
+#### nbody: Basic Particle System
+```bash
+$ build_scripts/build_nbody.sh -r -m 262144 -x 50
+$ bin/nbody_dynasoar
+```
+
+![N-Body screenshot](images/nbody_screenshot.png)
+
+#### collision: Particle System with Collision
+```bash
+$ build_scripts/build_collision.sh -r -m 262144 -x 100
+$ bin/collision_dynasoar
+```
+
+![Collision screenshot](images/collision_screenshot.png)
+
+#### barnes-hut: Dynamic Tree Construction Benchmark
+```bash
+$ build_scripts/build_barnes_hut.sh -m 262144 -x 300 -r
+$ bin/barnes_hut_dynasoar
+```
+
+![Barnes-Hut screenshot](images/barnes_hut_screenshot.png)
+
+#### structure
+```bash
+$ build_scripts/build_structure.sh -x 80 -r -m 262144
+$ bin/structure_dynasoar
+```
+
+This is a simulation of a fracture in a material using a [finite element method](https://en.wikipedia.org/wiki/Finite_element_method). Interestingly, a modified version of this algorithm can also be used for graph layouting.
+
+The simulation consists of a number of elements/nodes (class `Node`). Nodes have a position, velocity and mass. Nodes are connected with each other through springs (class `Spring`). Springs pull the nodes closer to each other ([Hooke's law](https://en.wikipedia.org/wiki/Hooke%27s_law), but not closer than their original distance. If the force of a spring exceeds a certain threadshold, it breaks. Disconnected nodes (and springs) are detected with a BFS and removed from the simulation. There are three kinds of nodes: Ordinary nodes (class `Node`), nodes that do not move (anchor nodes, class `AnchorNode`) and nodes that pull move with a fixed velocity into a certain direction (pull nodes, class `AnchorPullNode`).
+
+Every iteration in this simulation consists of a number of parallel do-all operations (`step()` in `structure.cu`):
+1. `AnchorPullNode::pull()`: Anchor pull nodes are moved into a certain direction.
+2. 40 compute step
+3. BFS step
+
+A compute step consists of 2 parallel do-all operations (`compute()`):
+1. `Spring::compute_force()`: Every spring computes its force according to Hooke's law. If the force exceeds a threshold, it removes itself from both node endpoints and then deletes itself.
+2. `Node::move()`: Every node sums up the forces of all connected springs, calculates a new velocity and updates its position.
+
+A BFS step consists of 4 parallel do-all operations (`bfs_and_delete()`). Step 2 is repeated until the entire graph was visited.
+1. `NodeBase::initialize_bfs()`: We start BFS from anchor nodes, so the distances of these nodes is set to 0. The distance of other nodes is set to infinite.
+2. `NodeBase::bfs_visit(distance)`: The value `distance` increases by `1` with every iteration. Nodes with that distance are part of the "frontier" and being processed in the current iteration. This is the standard [parallel frontier-based BFS algorithm](https://dl.acm.org/citation.cfm?id=1941590).
+3. `NodeBase::bfs_set_delete_flags()`: Springs connected to unvisited nodes are marked for deletion.
+4. `Spring::bfs_delete()`: Springs that are marked are deleted. Once a node has no springs anymore, it is also deleted.
+
+![Structure screenshot](images/structure_screenshot.png)
+
+This simulation generates a random graph and then runs 500 iterations.
+
+#### sugarscape
+```bash
+$ build_scripts/build_sugarscape.sh -x 100 -r -m 262144
+$ bin/sugarscape_dynasoar
+```
+
+[Sugarscape](https://en.wikipedia.org/wiki/Sugarscape) is an agent-based social simulation. There are variety of variants that can simulate different aspects of a population. To keep the benchmark simple, we are focusing onthe  movement of agents, ageing and mating.
+
+The simulation consists of a 2D grid of cells. Every cell can store a certain amount of "sugar", which is a resource that agents need to survive. Every cell has a certain sugar grow rate. There are male and female agents, which can move to neighboring cells. Agent consume sugar and can mate when they are close enough, spawning a new agent. Every agent has properties such as a certain range of vision, metabolism rate, etc. These properties are passed down to offspring.
+
+![Sugarscape screenshot](images/sugarscape_screenshot.png)
+
+Every iteration in this simulation consists of 12 do-all operations. We do not describe every operation in detail here, but there are operations for growing sugar, diffusing sugar to neighboring cells, ageing and consuming sugar, deciding onto which cell to move (similar logic to Wa-Tor, see below) and mating.
+
+#### traffic: Nagel-Schreckenberg Traffic Flow Simulation
+```bash
+$ build_scripts/build_traffic.sh -r -x 8 -m 16384
+$ bin/traffic_dynasoar
+```
+
+This is an agent-based traffic flow simulation that implements the [Nagel-Schreckenberg](https://en.wikipedia.org/wiki/Nagel%E2%80%93Schreckenberg_model) model. In this model, streets are divided into cells (class `Cell`). Every cell can hold at most one car (class `Car`). Every car has a velocity in "number of cells per iteration".
+
+Every iteration in this simulation consists of 3 parallel do-all operations (`step()` in `dynasoar/traffic.cu`). This simulation also models traffic lights, but they are currently not implemented with DynaSOAr yet.
+1. `ProducerCell::create_car()`: Certain cells that are classified as "sources", produces a new car with a certain probability if the cell is empty.
+2. `Car::step_prepare_path()`: First, the velocity of the car is increased by 1. Then, the car analyzes the next `v` cells where `v` is the velocity of the car. If one of these cells is currently occupied, the velocity is reduced, such that no occupied cell is entered.
+3. `Car::step_move()`: Every car moves to a cell of distance `v`, as comouted by the previous step.
+
+![Traffic screenshot](images/traffic_screenshot.png)
+
+This simulation generates a random street network with `-x` intersections. We also experimented with loading real OSM city maps; however, we would like to keep this benchmark as simple as possible.
+
+#### wa-tor: Fish and Shark
+```bash
+$ build_scripts/build_wa_tor.sh -r -x 500 -y 500 -m 262144
+$ bin/wator_dynasoar_no_cell
+```
+
+This is an agent-based predator-prey simulation. See screenshot above. The green dots represent fish (class `Fish`) and the red dots represent sharks (class `Shark`). Both are moving on a 2D grid of cells (class `Cell`).
+
+Every iteration in this simulation consists of 8 parallel do-all operations (see `step()` in `dynasoar/wator.cu`):
+1. `Cell::prepare()`: There is a boolean flag `neighbor_request` for every neighbor of a cell. These flags are set to `false`.
+2. `Fish::prepare()`: Every fish scans its neighboring cells. If there is a free cell among them, it sets the corresponding `neighbor_request` flag on the neighboring cell to `true`.
+3. `Cell::decide()`: Every cells checks its `neighbor_request` flags to see which agents from neighboring cells want to enter this cell. It selects one of those cells at random.
+4. `Fish::update()`: If a fish was selected, it moves onto the target cell. Otherwise, it stays where it is.
+
+There are 4 more do-all operations for sharks, which are implemented similarly. The only difference is that sharks can enter cells that are occupied by fish.
