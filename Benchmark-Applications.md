@@ -80,14 +80,16 @@ The simulation consists of a number of elements/nodes (class `Node`). Nodes have
 
 Every iteration in this simulation consists of a number of parallel do-all operations (`step()` in `structure.cu`):
 1. `AnchorPullNode::pull()`: Anchor pull nodes are moved into a certain direction.
-2. 40 compute step
-3. BFS step
+2. Compute step (repeat 40 times)
+3. Remove disconnected nodes and springs (BFS)
 
+### Compute Step
 A compute step consists of 2 parallel do-all operations (`compute()`):
 1. `Spring::compute_force()`: Every spring computes its force according to Hooke's law. If the force exceeds a threshold, it removes itself from both node endpoints and then deletes itself.
 2. `Node::move()`: Every node sums up the forces of all connected springs, calculates a new velocity and updates its position.
 
-A BFS step consists of 4 parallel do-all operations (`bfs_and_delete()`). Step 2 is repeated until the entire graph was visited.
+### Removing Disconnected Nodes
+This step consists of 4 parallel do-all operations (`bfs_and_delete()`). Step 2 is repeated until the entire graph was visited.
 1. `NodeBase::initialize_bfs()`: We start BFS from anchor nodes, so the distances of these nodes is set to 0. The distance of other nodes is set to infinite.
 2. `NodeBase::bfs_visit(distance)`: The value `distance` increases by `1` with every iteration. Nodes with that distance are part of the "frontier" and being processed in the current iteration.
 3. `NodeBase::bfs_set_delete_flags()`: Springs connected to unvisited nodes are marked for deletion.
