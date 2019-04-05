@@ -230,6 +230,30 @@ If we increase the problem size, it may also be necessary to increase the heap s
 ### Overview of Benchmark Applications
 DynaSOAr was designed for SMMO applicatons and we claim that many applications can be written in SMMO style. In the following, we give an overview of the SMMO applications that we implemented. These applications are located in the `example` directory and we recommend following the source code when reading through this section.
 
+#### nbody: Basic Particle System
+```bash
+$ build_scripts/build_nbody.sh -r -m 262144 -x 50
+$ bin/nbody_dynasoar
+```
+
+![N-Body screenshot](images/nbody_screenshot.png)
+
+#### collision: Particle System with Collision
+```bash
+$ build_scripts/build_collision.sh -r -m 262144 -x 100
+$ bin/collision_dynasoar
+```
+
+![Collision screenshot](images/collision_screenshot.png)
+
+#### barnes-hut: Dynamic Tree Construction Benchmark
+```bash
+$ build_scripts/build_barnes_hut.sh -m 262144 -x 300 -r
+$ bin/barnes_hut_dynasoar
+```
+
+![Barnes-Hut screenshot](images/barnes_hut_screenshot.png)
+
 #### structure
 ```bash
 $ build_scripts/build_structure.sh -x 80 -r -m 262144
@@ -260,6 +284,11 @@ A BFS step consists of 4 parallel do-all operations (`bfs_and_delete()`). Step 2
 This simulation generates a random graph and then runs 500 iterations.
 
 #### sugarscape
+```bash
+$ build_scripts/build_sugarscape.sh -x 100 -r -m 262144
+$ bin/sugarscape_dynasoar
+```
+
 [Sugarscape](https://en.wikipedia.org/wiki/Sugarscape) is an agent-based social simulation. There are variety of variants that can simulate different aspects of a population. To keep the benchmark simple, we are focusing onthe  movement of agents, ageing and mating.
 
 The simulation consists of a 2D grid of cells. Every cell can store a certain amount of "sugar", which is a resource that agents need to survive. Every cell has a certain sugar grow rate. There are male and female agents, which can move to neighboring cells. Agent consume sugar and can mate when they are close enough, spawning a new agent. Every agent has properties such as a certain range of vision, metabolism rate, etc. These properties are passed down to offspring.
