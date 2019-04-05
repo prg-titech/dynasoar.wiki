@@ -10,7 +10,7 @@ DynaSOAr consists of three parts:
 DynaSOAr is a collection of C++/CUDA header files. Programmers must include the main header file `dynasoar.h` and use the DynaSOAr API for defining classes etc.
 
 DynaSOAr has a few software and hardware requirements:
-* NVIDIA GPU with compute capability of at least 5.0. (Because 64-bit atomic operations are required.)
+* NVIDIA GPU with compute capability of at least 5.0.
 * CUDA Toolkit 9.1 or greater. (DynaSOAr may work with older versions, but we cannot confirm that.)
 * For the benchmarks with graphical output: SDL 2 (Ubuntu APT packages: `libsdl2-2.0-0`, `libsdl2-dev`)
 * Linux operating system. (Tested on Ubuntu 16.04.4 LTS.)
