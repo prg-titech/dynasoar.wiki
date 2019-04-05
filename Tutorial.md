@@ -28,6 +28,17 @@ $ git submodule init
 $ git submodule update
 ```
 
+### Sanity Check
+Make sure that you can build and run the API example application.
+```bash
+$ build_scripts/sanity_check.sh
+Built API example.
+Check passed!
+Ran API example. Done.
+```
+
+If this fails, you may be missing some prerequisites. Make sure that the path to `nvcc` is set correctly in `build_scripts/nvcc.sh`.
+
 ## Understanding the Benchmarks
 We provide 10 benchmark applications that illustrate how DynaSOAr is used. Some of these applications have visualizations, which make it easier to analyze the effect of application parameters. In the following, we are building and running `wator`, a simple fish-and-sharks simulation in which fish and shark objects are dynamically allocated and destroyed.
 
