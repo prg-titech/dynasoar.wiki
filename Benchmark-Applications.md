@@ -7,7 +7,7 @@ $ build_scripts/build_nbody.sh -r -m 262144 -x 50
 $ bin/nbody_dynasoar
 ```
 
-This a simple 2D n-body simulation. Every body is an object and has fields for position, velocity, mass, etc. This is one of the simplest DynaSOAr examples. It illustrates its API and DSL, but there is not dynamic (de)allocation of objects after initialization.
+This a simple 2D n-body simulation. Every body is an object and has fields for position, velocity, mass, etc. This is one of the simplest DynaSOAr examples. It illustrates its API and DSL, but there is no dynamic (de)allocation of objects after initialization.
 
 Every iteration simulates a fixed time step and consists of two parallel do-all operations.
 1. `Body::compute_force()`: Compute the force that acts on each body. The implementation of `compute_force` contains a (sequential) do-all operation (`device_do`) to compute the force between all pairs of bodies.
@@ -21,7 +21,7 @@ $ build_scripts/build_collision.sh -r -m 262144 -x 100
 $ bin/collision_dynasoar
 ```
 
-This is a modification of the previous benchmark, in which two bodies are merged if they are getting too close. This benchmark is interesting because it shows dynamic deallocation and a wider range of OOP features (member access operator `->` for member function calls) than in the previous benchmark. Every iteration consists of 6 parallel do-all operations.
+This is a modification of the previous benchmark, in which two bodies are merged if they are getting too close. This benchmark is interesting because it shows dynamic deallocation and a wider range of OOP features (member access operator `->` for member function calls). Every iteration consists of 6 parallel do-all operations.
 1. `Body::compute_force()`: Same as before.
 2. `Body::update()`: Same as before.
 3. `Body::initialize_merge()`: Reset fields that are used to implement merging behavior.
