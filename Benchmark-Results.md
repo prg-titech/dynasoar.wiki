@@ -37,9 +37,9 @@ The following image shows the overall running time of all benchmarks (Figure 10 
 
 
 ## Space Efficiency
-Our numbers for space efficiency (Figure 11) require a bit more time to reproduce. Basically, we have to run the same problem size with smaller and smaller heap sizes until the program crashes, to determine how much memory an allocator needs. This process can be automated with shell scripts, but it they will run for multiple hours.
+Our numbers for space efficiency (Figure 11) require a bit more time to reproduce. Basically, we have to run the same problem size with smaller and smaller heap sizes until the program crashes, to determine how much memory an allocator needs. This process can be automated with shell scripts, but they will run for multiple hours.
 
-Here is an example for `wa-tor`. First, we determine the minimum heap size when using DynaSOAr. We compile the program in debug mode and try heap sizes `17*64*64*64` and `16*64*64*64`. We find out that the benchmark finishes successfully with the former heap size but crashes with the latter one. This means that the minimum heap size is somewhere in-between.
+Here is an example for `wa-tor`. First, we determine the minimum heap size when using DynaSOAr. We compile the program in debug mode and try heap sizes `17*64*64*64` and `16*64*64*64`. (We could find these heap sizes with a binary search.) We can see that the benchmark finishes successfully with the first heap size but crashes with the second one. This means that the minimum heap size is somewhere in-between.
 
 ```bash
 $ build_scripts/build_wa_tor.sh -d -m "17*64*64*64"
