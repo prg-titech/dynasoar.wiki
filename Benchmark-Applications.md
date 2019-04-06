@@ -121,13 +121,13 @@ $ bin/sugarscape_dynasoar
 
 [Sugarscape](https://en.wikipedia.org/wiki/Sugarscape) is an agent-based social simulation. There are different variants that can simulate different aspects of a population. To keep the benchmark simple, we are focusing on the movement of agents, ageing and mating.
 
-The simulation consists of a 2D grid of cells. Every cell can store a certain amount of "sugar", which is a resource that agents need to survive. Every cell has a certain sugar grow rate. There are male and female agents, which can move to neighboring cells. Agent consume sugar and can mate when they are close enough, spawning a new agent. Every agent has properties such as a certain range of vision, metabolism rate, etc. These properties are passed down to offspring.
+The simulation consists of a 2D grid of cells. Every cell can store a certain amount of "sugar", which is a resource that agents need to survive. Every cell has a certain sugar grow rate. There are male and female agents, which can move to neighboring cells. Agents consume sugar and can mate when they are close enough, spawning a new agent. Every agent has properties such as a certain range of vision, metabolism rate, etc. These properties are passed down to offspring.
 
 ![Sugarscape screenshot](images/sugarscape_screenshot.png)
 
-Every iteration in this simulation consists of 12 do-all operations. We do not describe every operation in detail here, but there are operations for growing sugar, diffusing sugar to neighboring cells, ageing and consuming sugar, deciding onto which cell to move (similar logic to Wa-Tor, see below) and mating.
+Every iteration in this simulation consists of 12 do-all operations. We do not describe every operation in detail here, but there are operations for growing sugar, diffusing sugar to neighboring cells, ageing and consuming sugar, deciding onto which cell to move (similar logic to `wa-tor`, see below) and mating.
 
-## traffic: Nagel-Schreckenberg Traffic Flow Simulation
+## [`traffic`](https://github.com/prg-titech/dynasoar/tree/master/example/traffic): Nagel-Schreckenberg Traffic Flow Simulation
 ```bash
 $ build_scripts/build_traffic.sh -r -x 10 -m 16384
 $ bin/traffic_dynasoar
