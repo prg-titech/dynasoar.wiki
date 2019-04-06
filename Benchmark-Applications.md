@@ -161,8 +161,18 @@ Every iterations consists of 4 parallel do-all operations:
 1. `Candidate::prepare()`: Determine if the underlying cell should become alive.
 2. `Alive::prepare()`: Determine if the cell should die.
 3. `Candidate::update()`: Depending on the precomputed action of step 1, this object either replaces itself with an `Alive` object or simply deletes itself (or does nothing).
-4. `Alive::update()`: Depending on the precomputed action of step 2, this object may delete itself. Moreover, if this object was just created in step 3, it creates `Alive` objects on its surrounding cells.
+4. `Alive::update()`: Depending on the precomputed action of step 2, this object may delete itself. Moreover, if this object was just created in step 3, it creates `Candidate` objects on its surrounding cells.
 
 ![Gol screenshot](images/gol_screenshot.png)
 
 We tested this application with 2 datasets: A turing machine and a universial turning machine. The datasets were taken from [Paul Rendell](http://rendell-attic.org/gol/utm/index.htm)'s website and are located in the `dataset` directory. Datasets must be stored in the PGM image format.
+
+## generation: Generational Cellular Automaton
+```bash
+$ build_scripts/build_generation.sh -m 8388608 -x 250 -r
+$ bin/generation_dynasoar
+```
+
+This is an extension of `gol`. Alive cells have a state and block the cell for a certain period of time. The underlying rule is an extension of [Burst](http://www.mirekw.com/ca/rullex_gene.html): `0235678/3468/255`.
+
+![Generation screenshot](images/generation_screenshot.png)
