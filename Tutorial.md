@@ -57,6 +57,13 @@ using AllocatorT = SoaAllocator</*num_objs=*/ 262144, Foo, Bar>;
 
 The first template argument `num_objs` is the capacity (heap size) of the allocator. This number is the number of objects of the smallest type that the allocator can allocate. E.g., if `sizeof(Foo) < sizeof(Bar)`, then `AllocatorT` can allocate 262144 objects of type `Foo`; assuming that only `Foo` objects are allocated. The number of objects of type `Bar` that `AllocatorT` can allocate is smaller. The actual number of bytes that `AllocatorT` uses depends on `num_objs` and the size of the smallest type. Details are described in the paper. We will change this part of the API in future versions of DynaSOAr, so that programmers can specify the heap size in bytes.
 
+We interact with the allocator via two "handles"; one for device code and one for host code. These handles will be initialized in the `main()` function.
+```cuda
+__device__ AllocatorT* device_allocator;        // device side
+AllocatorHandle<AllocatorT>* allocator_handle;  // host side
+
+```
+
 Now it is time to define all classes/structs. Every class/struct must inherit from `AllocatorT::Base` or from a subclass of that class.
 ```cuda
 class Bar : public AllocatorT::Base {
@@ -74,7 +81,7 @@ class Bar : public AllocatorT::Base {
 };
 ```
 
-In this example, class `Bar` has three fields: The first field has type `Foo*` and the next two fields have type `int`. Note that fields must currently be sorted according to their size. E.g., `sizeof(Foo*) > sizeof(int)`, so the `Foo*` must come first. We will remove this requirement in future versions of DynaSOAr.
+In this example, class `Bar` has three fields: The first field has type `Foo*` and the next two fields have type `int`. Note that fields must currently be sorted according to their size. E.g., `sizeof(Foo*) > sizeof(int)`, so the `Foo*` field must come first. We will remove this requirement in future versions of DynaSOAr.
 
 Finally, fields are declared with special proxy types.
 ```cuda
@@ -89,10 +96,72 @@ class Bar : public AllocatorT::Base {
 };
 ```
 
-From now on, fields can be used like ordinary C++ fields with one restriction: There are limitations with respect to automatic type deduction (e.g., `auto` keyword). Furthermore, an explicit typecast is required to `printf` fields:
+From now on, fields can be used like ordinary C++ fields.
 ```cuda
-printf("Second value: %i\n", (int) the_second_field_);
+class Bar : public AllocatorT::Base {
+ public:
+  delcare_field_types(Bar, Foo*, int, int)
+
+ private:
+  Field<Bar, 0> the_first_field_;
+  Field<Bar, 1> the_second_field_;
+  Field<Bar, 2> the_third_field_;
+
+ public:
+  __device__ Bar(int a, int b)
+      : the_first_field_(nullptr), the_second_field_(a), the_third_field_(b) {}
+
+  __device__ void increment_by_one() {
+    the_second_field_ += 1;
+  }
+
+  __device__ void increment_by_n(int n) {
+    the_second_field_ += n;
+  }
+};
 ```
+
+When using fields, there are a few limitations with respect to automatic type deduction (e.g., `auto` keyword). Furthermore, an explicit typecast is required to `printf` fields:
+```cuda
+__device__ void print_second() {
+  printf("Second value: %i\n", (int) the_second_field_);
+}
+```
+
+Now let us create a few objects in a CUDA kernel. Object are created with [C++ placement-new syntax](https://en.wikipedia.org/wiki/Placement_syntax).
+```cuda
+__global__ void create_objs() {
+  Bar* result = new(device_allocator) Bar(threadIdx.x, 5);
+}
+```
+
+Now let's put it all together and run a few parallel do-all operations.
+```cuda
+int main(int argc, char** argv) {
+  // Some boilerplate code.... Create new allocator.
+  allocator_handle = new AllocatorHandle<AllocatorT>();
+  AllocatorT* dev_ptr = allocator_handle->device_pointer();
+  cudaMemcpyToSymbol(device_allocator, &dev_ptr, sizeof(AllocatorT*), 0,
+                     cudaMemcpyHostToDevice);
+
+  // Allocate a few objects.
+  create_objs<<<5, 10>>>();
+  cudaDeviceSynchronize();
+
+  // Run a do-all operations in parallel.
+  allocator_handle->parallel_do<Bar, &Bar::increment_by_one>();
+
+  // If a member function takes an argument, we have to specify its type here.
+  allocator_handle->parallel_do<Bar, int, &Bar::increment_by_one>(/*n=*/ 10);
+
+  // Now print some stuff.
+  allocator_handle->parallel_do<Bar, &Bar::print_second>();
+}
+```
+
+What we showed here is only the most basic functionality. There is also a `AllocatorT::device_do` function for running a sequential for-each loop inside a CUDA kernel (see n-body example code). Moreover, every object has a `cast<T>()` method for type casting and type checks (similar to C++ `dynamic_cast`). Objects are deleted with `destroy(device_allocator, ptr)`.
+
+The full source code of this tutorial is located in `example/tutorial`.
 
 ## Understanding the Benchmarks
 We provide 10 benchmark applications that illustrate how DynaSOAr is used. Some of these applications have visualizations, which make it easier to analyze the effect of application parameters. In the following, we are building and running `wator`, a simple fish-and-sharks simulation in which fish and shark objects are dynamically allocated and destroyed.
