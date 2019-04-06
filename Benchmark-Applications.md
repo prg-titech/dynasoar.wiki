@@ -90,12 +90,12 @@ $ bin/structure_dynasoar
 
 This is a simulation of a fracture in a material using a [finite element method](https://en.wikipedia.org/wiki/Finite_element_method). Interestingly, a modified version of this algorithm can also be used for graph layouting.
 
-The simulation consists of a number of elements/nodes (class `Node`). Nodes have a position, velocity and mass. Nodes are connected with each other through springs (class `Spring`). Springs pull the nodes closer to each other ([Hooke's law](https://en.wikipedia.org/wiki/Hooke%27s_law), but not closer than their original distance. If the force of a spring exceeds a certain threadshold, it breaks. Disconnected nodes (and springs) are detected with a BFS and removed from the simulation. There are three kinds of nodes: Ordinary nodes (class `Node`), nodes that do not move (anchor nodes, class `AnchorNode`) and nodes that move with a fixed velocity into a certain direction (pull nodes, class `AnchorPullNode`).
+The simulation consists of a number of elements/nodes (class `Node`). Nodes have a position, velocity and mass. Nodes are connected with each other through springs (class `Spring`). Springs pull the nodes closer to each other ([Hooke's law](https://en.wikipedia.org/wiki/Hooke%27s_law)), but not closer than their original distance. If the force of a spring exceeds a certain threshold, it breaks. Disconnected nodes (and springs) are detected with a BFS and removed from the simulation. There are three kinds of nodes: Ordinary nodes (class `Node`), nodes that do not move (_anchor nodes_, class `AnchorNode`) and nodes that move with a fixed velocity into a certain direction (_pull nodes_, class `AnchorPullNode`).
 
-Every iteration in this simulation consists of a number of parallel do-all operations (`step()` in `structure.cu`):
+Every iteration in this simulation consists of a number of parallel do-all operations.
 1. `AnchorPullNode::pull()`: Anchor pull nodes are moved into a certain direction.
-2. Compute step (repeat 40 times)
-3. Remove disconnected nodes and springs (BFS)
+2. Compute step (repeat 40 times).
+3. Remove disconnected nodes and springs (BFS).
 
 ### Compute Step
 A compute step consists of 2 parallel do-all operations (`compute()`):
@@ -104,10 +104,10 @@ A compute step consists of 2 parallel do-all operations (`compute()`):
 
 ### Removing Disconnected Nodes
 This step consists of 4 parallel do-all operations (`bfs_and_delete()`). Step 2 is repeated until the entire graph was visited.
-1. `NodeBase::initialize_bfs()`: We start BFS from anchor nodes, so the distances of these nodes is set to 0. The distance of other nodes is set to infinite.
-2. `NodeBase::bfs_visit(distance)`: The value `distance` increases by `1` with every iteration. Nodes with that distance are part of the "frontier" and being processed in the current iteration.
+1. `NodeBase::initialize_bfs()`: We start BFS from anchor nodes, so the BFS distances of these nodes are set to `0`. The distances of the other nodes are set to infinite.
+2. `NodeBase::bfs_visit(distance)`: `distance` increases by `1` with every iteration. Nodes with that distance are part of the _frontier_ and are being processed in the current iteration.
 3. `NodeBase::bfs_set_delete_flags()`: Springs connected to unvisited nodes are marked for deletion.
-4. `Spring::bfs_delete()`: Springs that are marked are deleted. Once a node has no springs anymore, it is also deleted.
+4. `Spring::bfs_delete()`: Springs that are marked for deletion are deleting themselves. Once a node has no springs anymore, it is also deleted.
 
 ![Structure screenshot](images/structure_screenshot.png)
 
