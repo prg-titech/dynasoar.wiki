@@ -99,7 +99,7 @@ This step consists of 4 parallel do-all operations (`bfs_and_delete()`). Step 2 
 
 This simulation generates a random graph and then runs 500 iterations.
 
-#### sugarscape
+## sugarscape
 ```bash
 $ build_scripts/build_sugarscape.sh -x 100 -r -m 262144
 $ bin/sugarscape_dynasoar
@@ -173,6 +173,15 @@ $ build_scripts/build_generation.sh -m 8388608 -x 250 -r
 $ bin/generation_dynasoar
 ```
 
-This is an extension of `gol`. Alive cells have a state and block the cell for a certain period of time. The underlying rule is an extension of [Burst](http://www.mirekw.com/ca/rullex_gene.html): `0235678/3468/255`.
+This is an extension of `gol`. Alive cells have a state and block the cell for a certain period of time. The underlying rule is based on [Burst](http://www.mirekw.com/ca/rullex_gene.html): `0235678/3468/255`.
 
 ![Generation screenshot](images/generation_screenshot.png)
+
+## Linux Scalability
+```bash
+$ build_scripts/build_linux_scalability.sh -x 8 -m 262144
+$ bin/linux_scalability_dynasoar
+
+```
+
+This is not an SMMO application (no parallel do-all operations). This application measures the raw (de)allocation time of an allocator. There are two CUDA kernels. The first kernel spawns 64 x 256 threads and every thread allocates a number of objects (64 bytes per object). The number of objects per thread can be specified with a command line parameter. The allocated memory is never accessed. The second kernel spawns the same number of threads and every thread deallocates the objects that it just allocated.
