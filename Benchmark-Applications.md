@@ -13,7 +13,7 @@ If no heap size or problem size is specified, the benchmark falls back to the de
 
 To run the applications (using DynaSOAr) on a smaller GPU (at least 1 GiB of memory) and with graphical output, use the following shell snippets for compilation. (Tested with a GeForce 940MX GPU.)
 
-## nbody: Basic Particle System
+## `nbody`: Basic Particle System
 ```bash
 $ build_scripts/build_nbody.sh -r -m 262144 -x 50
 $ bin/nbody_dynasoar
