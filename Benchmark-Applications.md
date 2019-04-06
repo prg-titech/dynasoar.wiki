@@ -13,7 +13,7 @@ If no heap size or problem size is specified, the benchmark falls back to the de
 
 To run the applications (using DynaSOAr) on a smaller GPU (at least 1 GiB of memory) and with graphical output, use the following shell snippets for compilation. (Tested with a GeForce 940MX GPU.)
 
-## `nbody`: Basic Particle System
+## [`nbody`](https://github.com/prg-titech/dynasoar/tree/master/example/nbody): Basic Particle System
 ```bash
 $ build_scripts/build_nbody.sh -r -m 262144 -x 50
 $ bin/nbody_dynasoar
@@ -22,24 +22,26 @@ $ bin/nbody_dynasoar
 This a simple 2D n-body simulation. Every body is an object and has fields for position, velocity, mass, etc. This is one of the simplest DynaSOAr examples. It illustrates its API and DSL, but there is no dynamic (de)allocation of objects after initialization.
 
 Every iteration simulates a fixed time step and consists of two parallel do-all operations.
-1. `Body::compute_force()`: Compute the force that acts on each body. The implementation of `compute_force` contains a (sequential) do-all operation (`device_do`) to compute the force between all pairs of bodies.
-2. `Body::update()`: Compute new velocity and position, and bounce bodies off the walls before they go out of range.
+1. `Body::compute_force()`: Computes the force that acts on each body. The implementation of `compute_force` contains a (sequential) do-all operation (`device_do`) to compute the force between all pairs of bodies.
+2. `Body::update()`: Computes the new velocity and position of each body. Bodies bounce off the walls before they go out of range.
 
 ![N-Body screenshot](images/nbody_screenshot.png)
 
-## collision: Particle System with Collision
+## [`collision`](https://github.com/prg-titech/dynasoar/tree/master/example/collision): Particle System with Collisions
 ```bash
 $ build_scripts/build_collision.sh -r -m 262144 -x 100
 $ bin/collision_dynasoar
 ```
 
-This is a modification of the previous benchmark, in which two bodies are merged if they are getting too close. This benchmark is interesting because it shows dynamic deallocation and a wider range of OOP features (member access operator `->` for member function calls). Every iteration consists of 6 parallel do-all operations.
+This is a modification of `nbody`, in which two bodies are merged if they are getting too close. This benchmark is interesting because it shows dynamic deallocation and a wider range of OOP features (e.g., member access operator `->` for method calls).
+
+Every iteration consists of 6 parallel do-all operations.
 1. `Body::compute_force()`: Same as before.
 2. `Body::update()`: Same as before.
-3. `Body::initialize_merge()`: Reset fields that are used to implement merging behavior.
-4. `Body::prepare_merge()`: Check every pair of bodies to see if they are close enough for merging (using a `device_do`). If so, set `merge_target` of the giving object and `has_incoming_merge` of the receiving object.
-5. `Body::update_merge()`: Physically merge a body into another if `merge_target` is set and the receiving object does not have a merge target itself.
-6. `Body::delete_merged()`: Delete giving objects.
+3. `Body::initialize_merge()`: Resets fields that are used to implement merging behavior.
+4. `Body::prepare_merge()`: Checks every pair of bodies to see if they are close enough for merging (using a `device_do`). If so, sets the `merge_target` of the giving object and `has_incoming_merge` of the receiving object.
+5. `Body::update_merge()`: Physically merges a body into another one if `merge_target` is set and the receiving object does not have a merge target itself.
+6. `Body::delete_merged()`: Deletes giving objects.
 
 Note that this algorithm is not deterministic. The runtime scheduling of threads may determine which bodies get merged if there are multiple bodies in range.
 
