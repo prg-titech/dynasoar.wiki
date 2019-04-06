@@ -1,13 +1,13 @@
 # Overview of Benchmark Applications
-DynaSOAr was designed for SMMO applicatons and we claim that many applications can be written in SMMO style. In the following, we give an overview of the SMMO applications that we implemented with DynaSOAr. These applications are located in the `example` directory and we recommend following the source code when reading through this section.
+DynaSOAr was designed for SMMO applicatons and we claim that many applications can be written in SMMO style. In the following, we give an overview of the SMMO applications that we implemented with DynaSOAr. These applications are located in the [`example`](https://github.com/prg-titech/dynasoar/tree/master/example) directory and we recommend following the source code when reading through this section.
 
 We provide a build script for every application. There are a few command line options that most scripts understand:
 * `-d`: Run in debug mode. This prints additional information about the state of the allocator and the layout of objects within blocks. Moreover, if DynaSOAr runs out of memory, the application crashes instead of going into an infinite loop.
-* `-r`: Produce a graphical rendering. Requires the `libsdl2` library.
+* `-r`: Produces a graphical rendering. Requires the `libsdl2` library.
 * `-a ALLOC`: Use a custom allocator, where `ALLOC` can be one of `dynasoar`, `bitmap`, `cuda`, `mallocmc`, `halloc`.
-* `-m NUM_OBJ`: Specify the heap size of `dynasoar`/`bitmap` in terms of the maximum number of objects of the smallest type.
-* `-s BYTES`: Specify the heap size of a custom allocator (not `dynasoar` or `bitmap`) in bytes.
-* `-x SIZE`: Specify the problem size.
+* `-m NUM_OBJ`: Specifies the heap size of `dynasoar`/`bitmap` in terms of the maximum number of objects of the smallest type. Also affects the size of parallel do-all data structures when using other allocators.
+* `-s BYTES`: Specifies the heap size of a custom allocator (not `dynasoar` or `bitmap`) in bytes.
+* `-x SIZE`: Specifies the problem size.
 
 If no heap size or problem size is specified, we fall back to default values that we used for benchmarking in our paper. This may require a large amount of memory (around 8 GiB for some benchmarks), and the rendering will become very slow.
 
