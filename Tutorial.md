@@ -329,7 +329,7 @@ Finally, we can see some statistics about the state of the allocator. The benchm
 ```
 
 We can read these statistics as follows.
-* The `fr` line shows the number of blocks that are `free` (not allocated). There are 1320 free blocks.
+* The `fr` line shows the number of blocks that are `free` (not allocated). There were 1320 free blocks in this particular iteration.
 * There is one line for every type. The number in the first column is the type ID (`0` = `Agent`, `1` = `Fish`, `2` = `Shark`).
 * `B_alloc` is the number of allocated blocks, `B_active` is the number of active blocks, `O_alloc` is the number of allocated object slots (all object slots of allocated blocks) and `O_used` is the number of object slots that actually contain an object. We can calculate the fragmentation from the last two values as defined in the paper: `(O_alloc - O_used) / O_alloc`. 
 * There are no objects of abstract classes, so all values for class `Agent` are `0`.
@@ -352,9 +352,9 @@ $ bin/wator_dynasoar_no_cell
 
 Note that for custom allocators (other than `dyansoar`), the heap size in bytes can be specified in addition to the maximum number of objects with the `-s` parameter. Custom allocators may then use that amount of memory. The `-m` parameter determines the size of the auxiliary data structures that implement parallel enumeration of custom allocators.
 
-We ran the benchmark with a very small problem size. If no problem size is specified, the default problem size (also used in the paper) is used. The first number is the overall benchmark running time. The second number is the time spent on parallel enumeration. We should substract this number from the first one to allow for a fair comparison (see paper).
+We ran the benchmark with a very small problem size. If no problem size is specified, the default problem size (used in the paper) is selected. The first number is the overall benchmark running time. The second number is the time spent on parallel enumeration. We should substract this number from the first one to allow for a fair comparison (see paper).
 
-With DynaSOAr, the benchmark finishes in 475435 microseconds (0.475s). With mallocMC, the benchmark runs for 778538 microseconds (0.779s). We could repeat this experiment with other allocators (`bitmap`, `cuda`, `halloc`).
+Not taking into account enumeration time, the benchmark finishes in `634949 - 159514 = 475435` microseconds (0.475s) with DynaSOAr. With mallocMC, the benchmark runs for `2123027 - 1344489 = 778538` microseconds (0.779s). We can repeat this experiment with other allocators (`bitmap`, `cuda`, `halloc`). When running larger problem sizes, keep in mind that the CUDA allocator is very slow, so it may run for a long time.
 
 If we increase the problem size, it may also be necessary to increase the heap size `-s` (and/or the max. number of objects `-m`) to ensure that the allocator does not run out of memory. If DynaSOAr runs out of memory, it currently goes into an infinite loop (see algorithm in the paper). If the other allocators run out of memory, the program usually crashes.
 
