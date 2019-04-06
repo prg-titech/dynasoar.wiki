@@ -2,21 +2,22 @@
 DynaSOAr is a CUDA framework for a class of object-oriented programs that we call _Single-Method Multiple-Objects_ (SMMO). In SMMO, parallelism is expressed by running the same method on all objects of a type. DynaSOAr optimizes the performance of SMMO applications by storing them in a [Structure of Arrays](https://en.wikipedia.org/wiki/AOS_and_SOA) (SOA) data layout.
 
 DynaSOAr consists of three parts:
-* A dynamic memory allocator that provides `new`/`delete`-style functions for object allocation/deallocation in device code.
-* A data layout DSL that allows programmers to use OOP abstractions in CUDA while data is stored in an SOA layout under the hood. The DSL is based on [Ikra-Cpp](https://github.com/prg-titech/ikra-cpp).
-* A parallel do-all operation that assigns objects to GPU threads in such a way that most field accesses have good [coalescing](https://devblogs.nvidia.com/how-access-global-memory-efficiently-cuda-c-kernels/). This is the main source of speedup of DynaSOAr.
+* A **dynamic memory allocator** that provides `new`/`delete`-style functions for object allocation/deallocation in device code.
+* A **data layout DSL** that allows programmers to use OOP abstractions in CUDA while data is stored in an SOA layout under the hood. The DSL is based on [Ikra-Cpp](https://github.com/prg-titech/ikra-cpp).
+* A **parallel do-all operation** that assigns objects to GPU threads in such a way that most field accesses have good [coalescing](https://devblogs.nvidia.com/how-access-global-memory-efficiently-cuda-c-kernels/). This is the main source of speedup of DynaSOAr.
 
 ## Installation
 DynaSOAr is a collection of C++/CUDA header files. Programmers must include the main header file `dynasoar.h` and use the DynaSOAr API for defining classes etc.
 
 DynaSOAr has a few software and hardware requirements:
 * NVIDIA GPU with compute capability of at least 5.0.
-* CUDA Toolkit 9.1 or greater. (DynaSOAr may work with older versions, but we cannot confirm that.)
-* GCC [host compiler](https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html#supported-host-compilers). Edit `build_scripts/nvcc.sh` to specify a different host compiler. (Tested with GCC 5.4.0.)
-* For the benchmarks with graphical output: SDL 2 (Ubuntu APT packages: `libsdl2-2.0-0`, `libsdl2-dev`)
-* 64-bit Linux operating system. (Tested on Ubuntu 16.04.4 LTS.)
+* CUDA Toolkit 9.1 or greater. DynaSOAr may work with older versions, but we cannot confirm that. (Tested with CUDA Toolkit 9.1, 10.0, 10.1.)
+* GCC [host compiler](https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html#supported-host-compilers). Edit `build_scripts/nvcc.sh` to specify a different host compiler. (Tested with GCC 5.4.0 and GCC 8.2.1.)
+* For graphical output: SDL 2 (Ubuntu APT packages: `libsdl2-2.0-0`, `libsdl2-dev`)
+* For custom allocators (mallocMC): C++ Boost library
+* 64-bit Linux operating system. (Tested on Ubuntu 16.04.4 LTS (kernel 4.4.0) and Arch Linux (kernel 5.0.2).)
 
-We tested DynaSOAr on two different GPUs: NVIDIA Titan Xp and NVIDIA GeForce 940MX.
+We tested DynaSOAr on 3 different GPUs: NVIDIA Titan Xp, NVIDIA GeForce 940MX and NVIDIA GeForce GTX 1080 Ti.
 
 
 ### Installation from GitHub
