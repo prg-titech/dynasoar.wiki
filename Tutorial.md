@@ -169,7 +169,7 @@ $ bin/tutorial
 ```
 
 ## Understanding the Benchmarks
-We provide 10 benchmark applications that illustrate how DynaSOAr is used. Some of these applications have visualizations, which make it easier to analyze the effect of application parameters. In the following, we are building and running `wator`, a simple fish-and-sharks simulation in which fish and shark objects are dynamically allocated and destroyed.
+We provide 10 benchmark applications that illustrate how DynaSOAr is used. Some of these applications have visualizations, which make it easier to analyze the effect of application parameters. In the following, we are building and running `wator`, a simple [fish-and-sharks simulation](https://en.wikipedia.org/wiki/Wa-Tor) in which fish and shark objects are dynamically allocated and destroyed.
 
 ### Build Script
 All benchmark build scripts are located in the `build_scripts` directory and must be invoked from the DynaSOAr root directory. Before running the scripts, make sure that `nvcc` is available or set the correct path in `build_scripts/nvcc.sh`.
@@ -189,14 +189,14 @@ $ bin/wator_dynasoar_no_cell
 
 ![Wa-Tor screenshot](images/wator_screenshot.png)
 
-We provide four variant of `wator`:
-* `wator_dynasoar`: Runs with the selected allocator (DynaSOAr unless overridden.)
+We provide four variants of `wator`:
+* `wator_dynasoar`: Runs with the selected allocator. (DynaSOAr unless overridden.)
 * `wator_dynasoar_no_cell`: Same as above, but `Cell` objects are statically allocated since the cell structure does not change in the benchmark. This variant has only 3 classes instead of 4. We used this variant for our benchmarks.
 * `wator_baseline_aos`: AOS baseline without any dynamic allocation.
 * `wator_baseline_soa`: SOA baseline without any static allocation.
 
 ### Debug Mode
-Now let us try to understand how dynamic allocation is used in this benchmark. Take a look at the header file `example/wa-tor/dynasoar_no_cell/wator.h` which defines the three classes `Agent`, `Fish` and `Shark`. When we build the benchmark in debug mode, we can see how DynaSOAr allocates objects of these types.
+Now let us try to understand how dynamic allocation is used in this benchmark. Take a look at the header file [`example/wa-tor/dynasoar_no_cell/wator.h`](https://github.com/prg-titech/dynasoar/blob/master/example/wa-tor/dynasoar/wator.h) which defines the three classes `Agent`, `Fish` and `Shark`. When we build the benchmark in debug mode, we can see how DynaSOAr allocates objects.
 ```
 $ build_scripts/build_wa_tor.sh -d -x 500 -y 500
 $ bin/wator_dynasoar_no_cell
@@ -228,16 +228,16 @@ What follows is an overview of the memory usage of DynaSOAr.
 ```
 
 We can see from here that:
-1. The smallest class in our system is `Fish`. This is important because block capacities are determined by the size of the smallest type.
-2. We configured the allocator such that it can allocate up to 262144 objects of the smallest type `Fish` (`-m` command line argument). This number must a multiple of 64.
+1. The smallest class in our system is `Fish`. This is important because block capacities are determined by the size of the smallest type. (See paper.)
+2. We configured the allocator such that it can allocate up to 262144 objects of the smallest type `Fish` (`-m` command line argument). This number must be a multiple of 64.
 3. The size of a block is 3904 bytes (see calculation later...).
-4. The heap consists of 262144 / 64 = 4096 blocks.
-5. The hierarchical bitmaps of this allocator (e.g., free block bitmap, allocated block bitmaps) have ceil(log_64(4096)) = 2 levels.
-6. The size of all blocks is 3904 B * 4096 = 15.25 MiB.
+4. The heap consists of `262144 / 64 = 4096` blocks.
+5. The hierarchical bitmaps of this allocator (e.g., free block bitmap, allocated block bitmaps) have `ceil(log_64(4096)) = 2` levels.
+6. The size of all blocks is `3904 B * 4096 = 15.25 MiB`.
 7. The size of all block bitmaps is 0.115 MiB.
 8. The total memory usage of the allocator (including all of its allocations) is 15.4 MiB.
 
-Note that the capacity/heap size of the allocator can currently not be specified in bytes. Instead, we specify the heap size via the number of objects of the smallest type in the system. We currently have to launch the program in debug mode to see how many bytes that equates to. This is just a matter of the API and will change in future versions of DynaSOAr.
+Note that the capacity/heap size of the allocator can currently not be specified in bytes. Instead, we specify the heap size via the number of objects of the smallest type in the system. We currently have to launch the program in debug mode to see how many bytes that equates to. (Or calculate it manually.) This is just a matter of the API and will change in future versions of DynaSOAr.
 
 Now let us take a look at the classes in our application, starting with class `Agent`. This class is the first class that was passed as a template argument to `SoaAllocator` in the header file, which is why it appears first and has a type ID of `0`.
 ```
