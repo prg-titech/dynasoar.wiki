@@ -1,4 +1,5 @@
 # Reproducing Benchmark Results
+This document refers to our research paper "DynaSOAr: A Parallel Memory Allocator for Object-oriented Programming on GPUs with Efficient Memory Access".
 
 ## Overall Benchmark Running Time
 If no problem size/heap size is specified, the build scripts compile our benchmark applications with the default sizes which were used when creating the benchmarks in our paper. Different GPUs have different performance characteristics, but the ratios between the running times with different allocators should be similar to the ones reported in the paper.
@@ -53,7 +54,7 @@ $ bin/wator_dynasoar_no_cell
 GPUassert: device-side assert triggered ./allocator/soa_executor.h 135
 ```
 
-We assume from now that the minimum heap size for `wa-tor` is `17*64*64*64`. (It is in fact a bit lower, which penalizes DynaSOAr a little bit, but that's OK.) From the debug output we can see that DynaSOAr's heap size is 261 MiB = 273887391 bytes with this configuration.
+We assume from now that the minimum heap size for `wa-tor` is `17*64*64*64`. (It is in fact a bit lower, which penalizes DynaSOAr a little bit, but that's OK.) From the debug output we can see that DynaSOAr's heap size is `261 MiB = 273887391 bytes` with this configuration.
 
 
 ```
