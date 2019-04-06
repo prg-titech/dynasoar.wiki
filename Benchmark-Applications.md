@@ -115,7 +115,7 @@ Every iteration in this simulation consists of 12 do-all operations. We do not d
 
 ## traffic: Nagel-Schreckenberg Traffic Flow Simulation
 ```bash
-$ build_scripts/build_traffic.sh -r -x 8 -m 16384
+$ build_scripts/build_traffic.sh -r -x 10 -m 16384
 $ bin/traffic_dynasoar
 ```
 
@@ -147,3 +147,22 @@ Every iteration in this simulation consists of 8 parallel do-all operations (see
 4. `Fish::update()`: If a fish was selected, it moves onto the target cell. Otherwise, it stays where it is.
 
 There are 4 more do-all operations for sharks, which are implemented similarly. The only difference is that sharks can enter cells that are occupied by fish.
+
+## gol: Game of Life
+```bash
+$ tar xvfz example/game-of-life/dataset/turing_machines.tar.gz -C example/game-of-life/dataset
+$ build_scripts/build_gol.sh -r -d -m 262144
+$ bin/gol_dynasoar_no_cell example/game-of-life/dataset/tm.pgm
+```
+
+This is an implementation of [Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life). In most GOL implementations, every cell is mapped to a GPU thread. However, in this simulation, only alive cells and cells that may become active soon are processed by GPU threads. There are 3 classes in this application: `Cell`, `Agent` and two subclasses of `Agent`; `Alive` and `Candidate`. The latter one is used for cells that are not alive yet but may become alive in the next iteration; i.e., cells with at least one neighboring alive cell.
+
+Every iterations consists of 4 parallel do-all operations:
+1. `Candidate::prepare()`: Determine if the underlying cell should become alive.
+2. `Alive::prepare()`: Determine if the cell should die.
+3. `Candidate::update()`: Depending on the precomputed action of step 1, this object either replaces itself with an `Alive` object or simply deletes itself (or does nothing).
+4. `Alive::update()`: Depending on the precomputed action of step 2, this object may delete itself. Moreover, if this object was just created in step 3, it creates `Alive` objects on its surrounding cells.
+
+![Gol screenshot](images/gol_screenshot.png)
+
+We tested this application with 2 datasets: A turing machine and a universial turning machine. The datasets were taken from [Paul Rendell](http://rendell-attic.org/gol/utm/index.htm)'s website and are located in the `dataset` directory. Datasets must be stored in the PGM image format.
