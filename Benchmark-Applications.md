@@ -11,7 +11,7 @@ We provide a build script for every application. There are a few command line op
 
 If no heap size or problem size is specified, the benchmark falls back to the default size. That is the same size that we used for benchmarking in our paper. The default size may require a large amount of memory (around 8 GiB for some benchmarks).
 
-To that end, we provide shell snippets for compiling (using DynaSOAr) each application with parameters that allow it to run and render fluently on a GPU with 1 GiB of memory. (Tested with a GeForce 940MX GPU.)
+To run the applications (using DynaSOAr) on a smaller GPU (at least 1 GiB of memory) and with graphical output, use the following shell snippets for compilation. (Tested with a GeForce 940MX GPU.)
 
 ## nbody: Basic Particle System
 ```bash
