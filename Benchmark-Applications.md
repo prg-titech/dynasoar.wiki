@@ -169,33 +169,35 @@ $ build_scripts/build_gol.sh -r -d -m 262144
 $ bin/gol_dynasoar_no_cell example/game-of-life/dataset/tm.pgm
 ```
 
-This is an implementation of [Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life). In most GOL implementations, every cell is mapped to a GPU thread. However, in this simulation, only alive cells and cells that may become active soon are processed by GPU threads. There are 3 classes in this application: `Cell`, `Agent` and two subclasses of `Agent`; `Alive` and `Candidate`. The latter one is used for cells that are not alive yet but may become alive in the next iteration; i.e., cells with at least one neighboring alive cell.
+This is an implementation of [Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life). In most GOL implementations, every cell is mapped to a GPU thread. However, in this simulation, only alive cells and cells that may become alive soon are processed by GPU threads. There are 3 classes in this application: `Cell`, `Agent` and two subclasses of `Agent`; `Alive` and `Candidate`. The latter one is used for cells that are not alive yet but may become alive in the next iteration; i.e., cells with at least one alive neighboring cell.
 
-Every iterations consists of 4 parallel do-all operations:
-1. `Candidate::prepare()`: Determine if the underlying cell should become alive.
-2. `Alive::prepare()`: Determine if the cell should die.
-3. `Candidate::update()`: Depending on the precomputed action of step 1, this object either replaces itself with an `Alive` object or simply deletes itself (or does nothing).
+Every iterations consists of 4 parallel do-all operations.
+1. `Candidate::prepare()`: Determines if the underlying cell should become alive.
+2. `Alive::prepare()`: Determines if the underlying cell should die.
+3. `Candidate::update()`: Depending on the precomputed action of step 1, this object replaces itself with an `Alive` object, deletes itself or does nothing.
 4. `Alive::update()`: Depending on the precomputed action of step 2, this object may delete itself. Moreover, if this object was just created in step 3, it creates `Candidate` objects on its surrounding cells.
 
 ![Gol screenshot](images/gol_screenshot.png)
 
 We tested this application with 2 datasets: A turing machine and a universial turning machine. The datasets were taken from [Paul Rendell](http://rendell-attic.org/gol/utm/index.htm)'s website and are located in the `dataset` directory. Datasets must be stored in the PGM image format.
 
-## generation: Generational Cellular Automaton
+## [`generation`](https://github.com/prg-titech/dynasoar/tree/master/example/generation): Generational Cellular Automaton
 ```bash
 $ build_scripts/build_generation.sh -m 8388608 -x 250 -r
 $ bin/generation_dynasoar
 ```
 
-This is an extension of `gol`. Alive cells have a state and block the cell for a certain period of time. The underlying rule is based on [Burst](http://www.mirekw.com/ca/rullex_gene.html): `0235678/3468/255`.
+This is an extension of `gol`. Alive cells have a state and block the cell for a certain period of time. The rule is based on [Burst](http://www.mirekw.com/ca/rullex_gene.html): `0235678/3468/255`.
 
 ![Generation screenshot](images/generation_screenshot.png)
 
-## Linux Scalability
+## [`linux-scalability`](https://github.com/prg-titech/dynasoar/tree/master/example/linux-scalability): Allocate/Deallocate Benchmark
 ```bash
 $ build_scripts/build_linux_scalability.sh -x 8 -m 262144
 $ bin/linux_scalability_dynasoar
 
 ```
 
-This is not an SMMO application (no parallel do-all operations). This application measures the raw (de)allocation time of an allocator. There are two CUDA kernels. The first kernel spawns 64 x 256 threads and every thread allocates a number of objects (64 bytes per object). The number of objects per thread can be specified with a command line parameter. The allocated memory is never accessed. The second kernel spawns the same number of threads and every thread deallocates the objects that it just allocated.
+We took this benchmark from the [Linux Scalability project](http://www.citi.umich.edu/projects/linux-scalability/). It is not an SMMO application (no parallel do-all operations).
+
+This application measures the raw (de)allocation time of an allocator. There are two CUDA kernels. The first kernel spawns 64 x 256 threads and every thread allocates a number of objects (64 bytes per object). The number of objects per thread can be specified with the `-x` command line parameter. The allocated memory is never accessed. The second kernel spawns the same number of threads and every thread deallocates the objects that it just allocated.
