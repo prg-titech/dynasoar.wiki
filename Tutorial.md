@@ -44,9 +44,54 @@ If this fails, you may be missing some prerequisites. Make sure that the path to
 We briefly explain DynaSOAr's API and data layout DSL.
 
 Every DynaSOAr application must include the DynaSOAr header file.
-
 ```cuda
 #include "dynasoar.h"
+```
+
+Now we have to define an allocator type. To do this, we first have to pre-declare all C++ classes/structs that we want to use with the allocator.
+```cuda
+class Foo;
+class Bar;
+using AllocatorT = SoaAllocator</*num_objs=*/ 262144, Foo, Bar>;
+```
+
+The first template argument `num_objs` is the capacity (heap size) of the allocator. This number is the number of objects of the smallest type that the allocator can allocate. E.g., if `sizeof(Foo) < sizeof(Bar)`, then `AllocatorT` can allocate 262144 objects of type `Foo`; assuming that only `Foo` objects are allocated. The number of objects of type `Bar` that `AllocatorT` can allocate is smaller. The actual number of bytes that `AllocatorT` uses depends on `num_objs` and the size of the smallest type. Details are described in the paper. We will change this part of the API in future versions of DynaSOAr, so that programmers can specify the heap size in bytes.
+
+Now it is time to define all classes/structs. Every class/struct must inherit from `AllocatorT::Base` or from a subclass of that class.
+```cuda
+class Bar : public AllocatorT::Base {
+  /* ... */
+};
+```
+
+The first thing we have to do inside a class is to pre-declare all field types.
+```cuda
+class Bar : public AllocatorT::Base {
+ public:
+  delcare_field_types(Bar, Foo*, int, int)
+
+  /* ... */
+};
+```
+
+In this example, class `Bar` has three fields: The first field has type `Foo*` and the next two fields have type `int`. Note that fields must currently be sorted according to their size. E.g., `sizeof(Foo*) > sizeof(int)`, so the `Foo*` must come first. We will remove this requirement in future versions of DynaSOAr.
+
+Finally, fields are declared with special proxy types.
+```cuda
+class Bar : public AllocatorT::Base {
+ public:
+  delcare_field_types(Bar, Foo*, int, int)
+
+ private:
+  Field<Bar, 0> the_first_field_;
+  Field<Bar, 1> the_second_field_;
+  Field<Bar, 2> the_third_field_;
+};
+```
+
+From now on, fields can be used like ordinary C++ fields with one restriction: There are limitations with respect to automatic type deduction (e.g., `auto` keyword). Furthermore, an explicit typecast is required to `printf` fields:
+```cuda
+printf("Second value: %i\n", (int) the_second_field_);
 ```
 
 ## Understanding the Benchmarks
