@@ -56,16 +56,16 @@ class Bar;
 using AllocatorT = SoaAllocator</*num_objs=*/ 262144, Foo, Bar>;
 ```
 
-The first template argument `num_objs` is the capacity (heap size) of the allocator. This number is the number of objects of the smallest type that the allocator can allocate. E.g., if `sizeof(Foo) < sizeof(Bar)`, then `AllocatorT` can allocate 262144 objects of type `Foo`; assuming that only `Foo` objects are allocated. The number of objects of type `Bar` that `AllocatorT` can allocate is smaller. The actual number of bytes that `AllocatorT` uses depends on `num_objs` and the size of the smallest type. Details are described in the paper. We will change this part of the API in future versions of DynaSOAr, so that programmers can specify the heap size in bytes.
+The first template argument `num_objs` is the capacity (heap size) of the allocator. This is the number of objects of the smallest type that the allocator can allocate. E.g., if `sizeof(Foo) < sizeof(Bar)`, then `AllocatorT` can allocate 262144 objects of type `Foo`; assuming that only `Foo` objects are allocated. The number of objects of type `Bar` that `AllocatorT` can allocate is smaller. The actual number of bytes that `AllocatorT` uses depends on `num_objs` and the size of the smallest type. Details are described in the paper. We will change this part of the API in future versions of DynaSOAr, so that programmers can specify the heap size in bytes.
 
-We interact with the allocator via two "handles"; one for device code and one for host code. These handles will be initialized in the `main()` function.
+Programmers interact with the allocator via two _handles_; one for device code and one for host code. These handles will be initialized in the `main()` function.
 ```cuda
 __device__ AllocatorT* device_allocator;        // device side
 AllocatorHandle<AllocatorT>* allocator_handle;  // host side
 
 ```
 
-Now it is time to define all classes/structs. Every class/struct must inherit from `AllocatorT::Base` or from a subclass of that class.
+Now it is time to define all classes/structs. Every class/struct must inherit from [`AllocatorT::Base`](https://github.com/prg-titech/dynasoar/blob/master/allocator/soa_base.h) or from a subclass of that class.
 ```cuda
 class Bar : public AllocatorT::Base {
   /* ... */
