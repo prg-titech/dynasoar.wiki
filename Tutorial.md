@@ -160,9 +160,9 @@ int main(int argc, char** argv) {
 }
 ```
 
-What we showed here is only the most basic functionality. There is also a `AllocatorT::device_do` function for running a sequential for-each loop inside a CUDA kernel (see n-body example code). Moreover, every object has a `cast<T>()` method for type casting and type checks (similar to C++ `dynamic_cast`). Objects are deleted with `destroy(device_allocator, ptr)`. DynaSOAr also supports class inheritance and there is a special syntax for declaring classes as abstract (see structure example code).
+What we showed here is only the most basic functionality. There is also a `AllocatorT::device_do` function for running a sequential for-each loop inside a CUDA kernel (see [N-Body example](https://github.com/prg-titech/dynasoar/blob/master/example/nbody/dynasoar/nbody.cu#L39)). Moreover, every object has a `cast<T>()` method for type casting and type checks (see [Barnes-Hut example](https://github.com/prg-titech/dynasoar/blob/master/example/barnes-hut-dynamic/dynasoar/barnes_hut.cu#L115); similar to C++ `dynamic_cast`). Objects are deleted with `destroy(device_allocator, ptr)`. DynaSOAr also supports class inheritance and there is a special syntax for declaring classes as abstract (see [Structure example](https://github.com/prg-titech/dynasoar/blob/master/example/structure/dynasoar/structure.h#L30)).
 
-The full source code of this tutorial is located in `example/tutorial`. Run the following commands to compile and run it.
+The full source code of this tutorial is located in [`example/tutorial/tutorial.cu`](https://github.com/prg-titech/dynasoar/blob/master/example/tutorial/dynasoar/tutorial.cu). Run the following commands to compile and run it.
 ```bash
 $ build_scripts/build_tutorial.cu
 $ bin/tutorial
