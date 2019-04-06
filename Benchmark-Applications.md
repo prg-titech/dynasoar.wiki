@@ -135,16 +135,16 @@ $ bin/traffic_dynasoar
 
 This is an agent-based traffic flow simulation that implements the [Nagel-Schreckenberg](https://en.wikipedia.org/wiki/Nagel%E2%80%93Schreckenberg_model) model. In this model, streets are divided into cells (class `Cell`). Every cell can hold at most one car (class `Car`). Every car has a velocity in "number of cells per iteration".
 
-Every iteration in this simulation consists of 3 parallel do-all operations (`step()` in `dynasoar/traffic.cu`). This simulation also models traffic lights, but they are currently not implemented with DynaSOAr yet.
-1. `ProducerCell::create_car()`: Certain cells that are classified as "sources", produces a new car with a certain probability if the cell is empty.
-2. `Car::step_prepare_path()`: First, the velocity of the car is increased by 1. Then, the car analyzes the next `v` cells where `v` is the velocity of the car. If one of these cells is currently occupied, the velocity is reduced, such that no occupied cell is entered.
-3. `Car::step_move()`: Every car moves to a cell of distance `v`, as comouted by the previous step.
+Every iteration in this simulation consists of 3 parallel do-all operations. This simulation also models traffic lights, but they are currently not implemented with DynaSOAr yet.
+1. `ProducerCell::create_car()`: Cells that are classified as _sources_, produce a new car with a certain probability if the cell is empty.
+2. `Car::step_prepare_path()`: First, the velocity of the car is increased by 1. Then, the car determines the next `v` cells where `v` is the velocity of the car. If one of these cells is currently occupied, the velocity is reduced, such that no occupied cell is entered (to avoid car collisions).
+3. `Car::step_move()`: Every car moves to a cell of distance `v`, as computed by the previous step.
 
 ![Traffic screenshot](images/traffic_screenshot.png)
 
-This simulation generates a random street network with `-x` intersections. We also experimented with loading real OSM city maps; however, we would like to keep this benchmark as simple as possible.
+This simulation generates a random street network with `-x` intersections. We also experimented with loading real OSM city maps, but we would like to keep this benchmark as simple as possible.
 
-## wa-tor: Fish and Shark
+## [`wa-tor`](https://github.com/prg-titech/dynasoar/tree/master/example/wa-tor): Fish-and-Sharks Simulation
 ```bash
 $ build_scripts/build_wa_tor.sh -r -x 500 -y 500 -m 262144
 $ bin/wator_dynasoar_no_cell
@@ -154,15 +154,15 @@ $ bin/wator_dynasoar_no_cell
 
 This is an agent-based predator-prey simulation. The green dots represent fish (class `Fish`) and the red dots represent sharks (class `Shark`). Both are moving on a 2D grid of cells (class `Cell`).
 
-Every iteration in this simulation consists of 8 parallel do-all operations (see `step()` in `dynasoar/wator.cu`):
+Every iteration in this simulation consists of 8 parallel do-all operations.
 1. `Cell::prepare()`: There is a boolean flag `neighbor_request` for every neighbor of a cell. These flags are set to `false`.
-2. `Fish::prepare()`: Every fish scans its neighboring cells. If there is a free cell among them, it sets the corresponding `neighbor_request` flag on the neighboring cell to `true`.
+2. `Fish::prepare()`: Every fish scans its neighboring cells. It selects a random free cell and sets the corresponding `neighbor_request` flag on the neighboring cell to `true`.
 3. `Cell::decide()`: Every cells checks its `neighbor_request` flags to see which agents from neighboring cells want to enter this cell. It selects one of those cells at random.
-4. `Fish::update()`: If a fish was selected, it moves onto the target cell. Otherwise, it stays where it is.
+4. `Fish::update()`: If a fish was selected, it moves onto the target cell and may create a new fish at its old location. Otherwise, it stays where it is. 
 
-There are 4 more do-all operations for sharks, which are implemented similarly. The only difference is that sharks can enter cells that are occupied by fish.
+There are 4 more do-all operations for sharks, which are implemented similarly.
 
-## gol: Game of Life
+## [`gol`](https://github.com/prg-titech/dynasoar/tree/master/example/game-of-life): Game of Life
 ```bash
 $ tar xvfz example/game-of-life/dataset/turing_machines.tar.gz -C example/game-of-life/dataset
 $ build_scripts/build_gol.sh -r -d -m 262144
