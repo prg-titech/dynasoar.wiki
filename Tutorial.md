@@ -12,8 +12,9 @@ DynaSOAr is a collection of C++/CUDA header files. Programmers must include the 
 DynaSOAr has a few software and hardware requirements:
 * NVIDIA GPU with compute capability of at least 5.0.
 * CUDA Toolkit 9.1 or greater. (DynaSOAr may work with older versions, but we cannot confirm that.)
+* GCC [host compiler](https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html#supported-host-compilers). Edit `build_scripts/nvcc.sh` to specify a different host compiler. (Tested with GCC 5.4.0.)
 * For the benchmarks with graphical output: SDL 2 (Ubuntu APT packages: `libsdl2-2.0-0`, `libsdl2-dev`)
-* Linux operating system. (Tested on Ubuntu 16.04.4 LTS.)
+* 64-bit Linux operating system. (Tested on Ubuntu 16.04.4 LTS.)
 
 We tested DynaSOAr on two different GPUs: NVIDIA Titan Xp and NVIDIA GeForce 940MX.
 
@@ -38,6 +39,15 @@ Ran API example. Done.
 ```
 
 If this fails, you may be missing some prerequisites. Make sure that the path to `nvcc` is set correctly in `build_scripts/nvcc.sh`.
+
+## API and DSL Overview
+We briefly explain DynaSOAr's API and data layout DSL.
+
+Every DynaSOAr application must include the DynaSOAr header file.
+
+```cuda
+#include "dynasoar.h"
+```
 
 ## Understanding the Benchmarks
 We provide 10 benchmark applications that illustrate how DynaSOAr is used. Some of these applications have visualizations, which make it easier to analyze the effect of application parameters. In the following, we are building and running `wator`, a simple fish-and-sharks simulation in which fish and shark objects are dynamically allocated and destroyed.
