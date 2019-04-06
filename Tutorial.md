@@ -239,7 +239,7 @@ We can see from here that:
 
 Note that the capacity/heap size of the allocator can currently not be specified in bytes. Instead, we specify the heap size via the number of objects of the smallest type in the system. We currently have to launch the program in debug mode to see how many bytes that equates to. (Or calculate it manually.) This is just a matter of the API and will change in future versions of DynaSOAr.
 
-Now let us take a look at the classes in our application, starting with class `Agent`. This class is the first class that was passed as a template argument to `SoaAllocator` in the header file, which is why it appears first and has a type ID of `0`.
+Now let us take a look at the classes in our application, starting with class `Agent`. This class is the first class that was passed as a template argument to `SoaAllocator` in the header file, so it has type ID `0`.
 ```
 ┌───────────────────────────────────────────────────────────────────────┐
 │ Block stats for                                5Agent (type ID     0) │
@@ -271,7 +271,7 @@ Now let us take a look at the classes in our application, starting with class `A
 ```
 
 From here we can see that:
-1. The class has 3 field: Two fields of type `int` (`i`) and one field of type `curandStateXORWOW` (defined as `curandState_t` in the source code, which is provided by the cuRAND library). Note that DynaSOAr does not know anything about the type `curandState_t`. It is probably a struct with multiple fields, but we do not change its layout.
+1. The class has 3 fields: Two fields of type `int` (`i`) and one field of type `curandStateXORWOW` (defined as `curandState_t` in the source code, provided by the [cuRAND library](https://docs.nvidia.com/cuda/curand/index.html)). DynaSOAr is not aware of the inner layout of `curandState_t`. It is probably a struct with multiple fields, but we do not change its layout. This is future work.
 2. The class is abstract. (See `static const bool kIsAbstract = true;` in the header file.)
 3. The block capacity (`#objects / block`) has no meaning in abstract classes.
 4. The class does not inherit from another class. (Base class `v` = `void`.)
@@ -310,7 +310,9 @@ The next two classes are non-abstract classes. Let us take a look at class `Shar
 └───────┴─────────────────┴───────────────────────┴──────────┴──────────┘
 ```
 
-This class inherits from `Agent`, so those classes are repeated in here. The capacity of blocks of type `Shark` is `60`. (The capacity of the smallest type in the system, `Fish` in this example, is always `64`.) The size of the data segment of the block is 3840 B, which is the sum of all SOA arrays (size 60). Sometimes, the data segment must be larger due to padding of SOA arrays.
+This class inherits from `Agent`, so its fields are repeated in here. The capacity of blocks of type `Shark` is `60`. This is calculcated as follows (also see paper):
+
+The capacity of the smallest type in the system, `Fish` in this example, is always `64`. The size of a `Fish` object is 60 bytes, so the size of a block is `60 B * 64 = 3840 B`. The size of a `Shark` object is 64 bytes, so the number of `Shark` objects in a block is `3840 B / 64 B = 60`. Sometimes, this computation is more complicated due to padding of SOA arrays.
 
 Finally, we can see some statistics about the state of the allocator. The benchmark code prints statistics after every iteration when built in debug mode. Note that this slows down the allocator significantly, so do not use debug mode for measuring performance.
 
