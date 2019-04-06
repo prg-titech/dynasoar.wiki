@@ -314,7 +314,7 @@ This class inherits from `Agent`, so its fields are repeated in here. The capaci
 
 The capacity of the smallest type in the system, `Fish` in this example, is always `64`. The size of a `Fish` object is 60 bytes, so the size of a block is `60 B * 64 = 3840 B`. The size of a `Shark` object is 64 bytes, so the number of `Shark` objects in a block is `3840 B / 64 B = 60`. Sometimes, this computation is more complicated due to padding of SOA arrays.
 
-Finally, we can see some statistics about the state of the allocator. The benchmark code prints statistics after every iteration when built in debug mode. Note that this slows down the allocator significantly, so do not use debug mode for measuring performance.
+Finally, we can see some statistics about the state of the allocator. The benchmark code prints statistics after every iteration when built in debug mode. Note that this slows down the allocator significantly, so do not use debug mode (or rendering) when measuring performance.
 
 ```
 ┌────┬──────────┬──────────┬──────────┬┬──────────┬──────────┬──────────┐
