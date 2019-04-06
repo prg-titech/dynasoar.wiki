@@ -49,7 +49,7 @@ Every DynaSOAr application must include the DynaSOAr header file.
 #include "dynasoar.h"
 ```
 
-Now we have to define an allocator type. To do this, we first have to pre-declare all C++ classes/structs that we want to use with the allocator.
+Now we have to define an allocator type (a template instantiation of [`SoaAllocator`](https://github.com/prg-titech/dynasoar/blob/master/allocator/soa_allocator.h#L24)). To do this, we first have to pre-declare all C++ classes/structs that we want to use with the allocator.
 ```cuda
 class Foo;
 class Bar;
@@ -65,7 +65,7 @@ AllocatorHandle<AllocatorT>* allocator_handle;  // host side
 
 ```
 
-Now it is time to define all classes/structs. Every class/struct must inherit from [`AllocatorT::Base`](https://github.com/prg-titech/dynasoar/blob/master/allocator/soa_base.h) or from a subclass of that class.
+Now it is time to define all classes/structs. Every class/struct must inherit from [`AllocatorT::Base`](https://github.com/prg-titech/dynasoar/blob/master/allocator/soa_base.h#L71) or from a subclass of that class.
 ```cuda
 class Bar : public AllocatorT::Base {
   /* ... */
