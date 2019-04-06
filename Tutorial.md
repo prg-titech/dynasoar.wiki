@@ -75,7 +75,7 @@ The first thing we have to do inside a class is to pre-declare all field types.
 ```cuda
 class Bar : public AllocatorT::Base {
  public:
-  delcare_field_types(Bar, Foo*, int, int)
+  declare_field_types(Bar, Foo*, int, int)
 
   /* ... */
 };
@@ -87,7 +87,7 @@ Finally, fields are declared with special proxy types.
 ```cuda
 class Bar : public AllocatorT::Base {
  public:
-  delcare_field_types(Bar, Foo*, int, int)
+  declare_field_types(Bar, Foo*, int, int)
 
  private:
   Field<Bar, 0> the_first_field_;
@@ -152,7 +152,7 @@ int main(int argc, char** argv) {
   allocator_handle->parallel_do<Bar, &Bar::increment_by_one>();
 
   // If a member function takes an argument, we have to specify its type here.
-  allocator_handle->parallel_do<Bar, int, &Bar::increment_by_one>(/*n=*/ 10);
+  allocator_handle->parallel_do<Bar, int, &Bar::increment_by_n>(/*n=*/ 10);
 
   // Now print some stuff.
   allocator_handle->parallel_do<Bar, &Bar::print_second>();
@@ -161,7 +161,11 @@ int main(int argc, char** argv) {
 
 What we showed here is only the most basic functionality. There is also a `AllocatorT::device_do` function for running a sequential for-each loop inside a CUDA kernel (see n-body example code). Moreover, every object has a `cast<T>()` method for type casting and type checks (similar to C++ `dynamic_cast`). Objects are deleted with `destroy(device_allocator, ptr)`.
 
-The full source code of this tutorial is located in `example/tutorial`.
+The full source code of this tutorial is located in `example/tutorial`. Run the following command to compile and run it.
+```bash
+$ build_scripts/build_tutorial.cu
+$ bin/tutorial
+```
 
 ## Understanding the Benchmarks
 We provide 10 benchmark applications that illustrate how DynaSOAr is used. Some of these applications have visualizations, which make it easier to analyze the effect of application parameters. In the following, we are building and running `wator`, a simple fish-and-sharks simulation in which fish and shark objects are dynamically allocated and destroyed.
