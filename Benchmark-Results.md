@@ -92,5 +92,55 @@ We can see from this experiment that the maximum problem size of `wa-tor` with m
 
 ![Benchmark Running Time](images/paper_problem_size.png)
 
+## Heap Utilization
+We now measure how much heap memory allocators can utilize under simplified conditions: Only objects of the same size (64 bytes) are allocated. We can measure this with the Linux Scalability benchmark (Figure 14a).
 
+That benchmarks spawns 16384 GPU threads and allocates the same number of objects in each thread. We can change the number of allocations per thread with the `-x` command line parameter.
 
+Assuming a heap size of 1 GiB, the heap can fit `1024 * 1024 * 1024 / 64 = 16777216` objects, i.e., `16777216 / 16384 = 1024` objects per thread.
+
+First, we run the benchmark with DynaSOAr. We have to set the number of objects to a value that is a bit smaller than `16777216 = 64 * 64 * 64 * 64`, because some memory is used by other internal data structures. So let's run the benchmark with an object capacity of `62 * 64 * 64 * 64`. This equates to `62 * 64 * 64 * 64 / 1024 = 992` objects per thread.
+```bash
+$ build_scripts/build_linux_scalability.sh -d -m "62*64*64*64" -x 992
+$ bin/linux_scalability_dynasoar
+Current Device Number: 0
+  Device name: TITAN Xp
+  Memory Clock Rate (KHz): 5705000
+  Memory Bus Width (bits): 384
+  Peak Memory Bandwidth (GB/s): 547.680000
+  Total global memory: 12771.721216 MB
+  Available (free) global memory: 12189.761536 MB
+
+┌───────────────────────────────────────────────────────────────────────┐
+│ Smallest block type:                                     10DummyClass │
+│ Max. #objects:           16252928                                     │
+│ Block size:                  4160 bytes                               │
+│ #Blocks:                   253952                                     │
+│ #Bitmap levels:                 3                                     │
+│ Data buffer size:     001007.500000 MB                                │
+│ Allocator overead:    000003.044731 MB + block overhead               │
+│ Total memory usage:   001010.544739 MB                                │
+└───────────────────────────────────────────────────────────────────────┘
+(...)
+526202, 0
+```
+
+We can see from this benchmark that DynaSOAr can utilize 100% of all object slots (under such simplified conditions), i.e., all 992 object slots. This is consistent with Figure 14a: The red line stops at `x = 992`.
+
+Now let us run the same benchmark with mallocMC. We set the heap size to 1 GiB (`1073741824 bytes`) and try two problem sizes: `500` and `550`.
+```bash
+$ build_scripts/build_linux_scalability.sh -d -s 1073741824 -x 500 -a mallocmc
+$ bin/linux_scalability_dynasoar
+(...)
+884339, 0
+
+$ build_scripts/build_linux_scalability.sh -d -s 1073741824 -x 550 -a mallocmc
+$ bin/linux_scalability_dynasoar
+(...)
+example/configuration/mallocmc/allocator_config.h:36: T *AllocatorState<AllocatorT>::allocate_new() [with T = DummyClass, AllocatorT = SoaAllocatorAdapter<AllocatorState, 16515072U, DummyClass>]: block: [22,0,0], thread: [223,0,0] Assertion `ptr != nullptr` failed.
+GPUassert: device-side assert triggered example/linux-scalability/dynasoar/linux_scalability.cu 53
+```
+
+The first problem size runs through while the second one leads to an out-of-memory error. This shows that mallocMC can allocate between 500 and 550 objects per thread, given the same heap size (actually, a few megabytes more) as DynaSOAr. This is consistent with Figure 14a: The blue line stops at `x = 512`.
+
+![Linux Scalability Running Time](images/linux_scalability.png)
