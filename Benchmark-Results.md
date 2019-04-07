@@ -144,3 +144,5 @@ GPUassert: device-side assert triggered example/linux-scalability/dynasoar/linux
 The first problem size runs through while the second one leads to an out-of-memory error. This shows that mallocMC can allocate between 500 and 550 objects per thread, given the same heap size (actually, a few megabytes more) as DynaSOAr. This is consistent with Figure 14a: The blue line stops at `x = 512`.
 
 ![Linux Scalability Running Time](images/linux_scalability.png)
+
+Note that to compare benchmark running times, the program should not be built in debug mode (omit `-d` parameter).
