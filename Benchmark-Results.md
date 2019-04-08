@@ -1,8 +1,12 @@
 # Reproducing Benchmark Results
 This document refers to our research paper "DynaSOAr: A Parallel Memory Allocator for Object-oriented Programming on GPUs with Efficient Memory Access".
 
+On this page, we explain how to reproduce a subset of the results in the benchmark section of our paper. We ran all experiments on an NVIDIA Titan Xp GPU (12 GB memory). Different GPUs may have different performance characteristics, but we expect similar results on other GPUs (e.g., which allocator is the fastest for a certain benchmark).
+
+An NVIDIA GPU with a minimum compute capability of 5.0 is required to run the benchmarks. Some benchmarks require a lot of memory, so we recommend running them on a GPU with at least 8 GB of memory; otherwise, you may have to change the problem size. The default settings of our benchmark scripts assume a GPU with at least 12 GB of memory. You may have to decrease the heap size of custom allocators on smaller GPUs (default heap size: 8 GB, but the parallel do-all implementation also requires some memory), e.g., for 4 GB: `-s 4294967296`.
+
 ## Overall Benchmark Running Time
-If no problem size/heap size is specified, the build scripts compile our benchmark applications with the default sizes which were used when creating the benchmarks in our paper. Different GPUs have different performance characteristics, but the ratios between the running times with different allocators should be similar to the ones reported in the paper.
+If no problem size/heap size is specified, the build scripts compile our benchmark applications with the default sizes which were used when creating the benchmarks in our paper.
 
 ```bash
 $ build_scripts/build_nbody.sh
