@@ -150,3 +150,15 @@ The first problem size runs through while the second one leads to an out-of-memo
 ![Linux Scalability Running Time](images/linux_scalability.png)
 
 Note that to compare benchmark running times, the program should not be built in debug mode (omit `-d` parameter).
+
+Now let us examine how well DynaSOAr scales with increasing allocation numbers per thread. I.e., we would like to recreate the red line in Figure 14a.
+
+```bash
+for (( i = 1; i <= 992; i += 32 ))  # Figure 14a: i++
+do
+  build_scripts/build_linux_scalability.sh -m "62*64*64*64" -x ${i}
+  bin/linux_scalability_dynasoar
+done
+```
+
+If we plot the result (first value), e.g., using Excel or LibreOffice, we should see a graph similar to the one in Figure 14a.
