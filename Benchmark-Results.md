@@ -162,3 +162,38 @@ done
 ```
 
 If we plot the result (first value), e.g., using Excel or LibreOffice, we should see a graph similar to the one in Figure 14a.
+
+## Fragmentation
+In the paper, fragmentation is defined as the ratio of allocated but unused object slots among all object slots. We report the fragmentation rate per iteration for `wa-tor` in Figure 12d. The data for this graph can be reproduced if `wa-tor` is built with the fragmentation output flag (`-o`).
+
+```bash
+build_scripts/build_wa_tor.sh -o
+bin/wator_dynasoar_no_cell
+```
+
+The program generates one line per iteration with four values:
+1. Number of allocated object slots (`Fish`)
+2. Number of allocated object slots (`Shark`)
+3. Number of used object slots (`Fish`)
+4. Number of used object slots (`Shark`)
+
+This should look somewhat similar to:
+```
+1310912,1309020,1310845,1308939
+1587072,1606860,828800,1580927
+1581248,1606860,544736,1121226
+1577344,1604340,390391,1075630
+1573376,1604340,281454,1118328
+1563648,1604340,213230,1211307
+1529408,1604340,179994,1042255
+1448064,1602480,141384,939040
+1356608,1602480,122275,828875
+1237696,1602480,104602,794406
+1144192,1602480,99640,546411
+1059648,1598220,99911,525722
+966784,1596840,96894,490541
+900928,1596600,97634,430984
+...
+```
+
+This data can be read with Excel or LibreOffice (CSV format) to produce a line chart.
