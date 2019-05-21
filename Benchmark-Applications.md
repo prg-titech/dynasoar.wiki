@@ -7,7 +7,7 @@ We provide a build script for every application. There are a few command line op
 * `-a ALLOC`: Use a custom allocator, where `ALLOC` can be one of `dynasoar`, `bitmap`, `cuda`, `mallocmc`, `halloc`.
 * `-m NUM_OBJ`: Specifies the heap size of `dynasoar`/`bitmap` in terms of the maximum number of objects of the smallest type. Also affects the size of parallel do-all data structures when using other allocators.
 * `-s BYTES`: Specifies the heap size of a custom allocator (not `dynasoar` or `bitmap`) in bytes.
-* `-x SIZE`: Specifies the problem size. This is application-specific.
+* `-x SIZE`: Specifies the problem size. This is application-specific. This option is not available for `gol`, as that benchmark loads an initial state of fixed size from an external file.
 
 If no heap size or problem size is specified, the benchmark falls back to the default size. That is the same size that we used for benchmarking in our paper. The default size may require a large amount of memory (around 8 GiB for some benchmarks).
 
