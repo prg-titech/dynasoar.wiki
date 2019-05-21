@@ -12,6 +12,7 @@ DynaSOAr is a collection of C++/CUDA header files. Programmers must include the 
 DynaSOAr has a few software and hardware requirements:
 * NVIDIA GPU with compute capability of at least 5.0.
 * CUDA Toolkit 9.1 or greater. DynaSOAr may work with older versions, but we cannot confirm that. (Tested with CUDA Toolkit 9.1, 10.0, 10.1.)
+* Boost library 1.70 or higher
 * GCC [host compiler](https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html#supported-host-compilers). Edit `build_scripts/nvcc.sh` to specify a different host compiler. (Tested with GCC 5.4.0 and GCC 8.2.1.)
 * For graphical output: SDL 2 (Ubuntu APT packages: `libsdl2-2.0-0`, `libsdl2-dev`)
 * For custom allocators (mallocMC): C++ Boost library
