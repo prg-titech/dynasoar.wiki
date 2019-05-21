@@ -166,6 +166,8 @@ If we plot the result (first value), e.g., using Excel or LibreOffice, we should
 ## Fragmentation
 In the paper, fragmentation is defined as the ratio of allocated but unused object slots among all object slots. We report the fragmentation rate per iteration for `wa-tor` in Figure 12d. The data for this graph can be reproduced if `wa-tor` is built with the fragmentation output flag (`-o`).
 
+![Fragmentation](images/wator_fragmentation.png)
+
 ```bash
 build_scripts/build_wa_tor.sh -o
 bin/wator_dynasoar_no_cell
