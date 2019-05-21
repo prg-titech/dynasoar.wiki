@@ -42,7 +42,7 @@ The following image shows the overall running time of all benchmarks (Figure 10 
 
 
 ## Space Efficiency
-Our numbers for space efficiency (Figure 11) require a bit more time to reproduce. Basically, we have to run the same problem size with smaller and smaller heap sizes until the program crashes, to determine how much memory an allocator needs. This process can be automated with shell scripts, but they will run for multiple hours.
+Our numbers for space efficiency (Figure 11) require a bit more time to reproduce. Basically, we have to run the same problem size with smaller and smaller heap sizes until the program crashes, to determine how much memory an allocator needs. This process could be automated with shell scripts, but they would run for multiple hours. We obtained the results of Figure 11 manually, so we do not have an automated shell script available at the moment.
 
 Here is an example for `wa-tor`. First, we determine the minimum heap size when using DynaSOAr. We compile the program in debug mode and try heap sizes `17*64*64*64` and `16*64*64*64`. (We could find these heap sizes with a binary search.) We can see that the benchmark finishes successfully with the first heap size but crashes with the second one. This means that the minimum heap size is somewhere in-between.
 
@@ -103,7 +103,7 @@ That benchmarks spawns 16384 GPU threads and allocates the same number of object
 
 Assuming a heap size of 1 GiB, the heap can fit `1024 * 1024 * 1024 / 64 = 16777216` objects, i.e., `16777216 / 16384 = 1024` objects per thread.
 
-First, we run the benchmark with DynaSOAr. We have to set the number of objects to a value that is a bit smaller than `16777216 = 64 * 64 * 64 * 64`, because some memory is used by other internal data structures. So let's run the benchmark with an object capacity of `62 * 64 * 64 * 64`. This equates to `62 * 64 * 64 * 64 / 1024 = 992` objects per thread.
+First, we run the benchmark with DynaSOAr. We have to set the number of objects to a value that is a bit smaller than `16777216 = 64 * 64 * 64 * 64`, because some memory is used by other internal data structures. So let's run the benchmark with an object capacity of `62 * 64 * 64 * 64`. This equates to `62 * 64 * 64 * 64 / 16384 = 992` objects per thread.
 ```bash
 $ build_scripts/build_linux_scalability.sh -d -m "62*64*64*64" -x 992
 $ bin/linux_scalability_dynasoar
